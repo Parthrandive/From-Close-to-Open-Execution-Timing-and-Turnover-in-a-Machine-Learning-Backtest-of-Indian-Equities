@@ -1,0 +1,179 @@
+{
+  "pre_registration_id": "PREREG-TIER2-LEAD010-LEAD002-20260916",
+  "timestamp": "2026-09-24T10:07:13.631904+00:00",
+  "status": "LOCKED_PRE_EXECUTION",
+  "governance_justification_trial_increment": {
+    "current_trial_ledger": 82,
+    "next_trial_id": 83,
+    "accounting_rationale": "The ERC weight derivation and 10,000-path Monte Carlo buffer sweep constitute pre-registered parameter calibration of the singular, pre-specified Tier-2 portfolio chassis (MEMO-ARCH-2026-09-14-01). The parameter sweep operated purely in synthetic bootstrap space with zero historical walk-forward snooping. The subsequent single end-to-end 34-fold walk-forward execution using these locked parameters is counted as Trial 83 against the cumulative Deflated Sharpe Ratio ledger."
+  },
+  "locked_parameters": {
+    "factor_1_momentum": {
+      "source": "LEAD-002 (12M Linear Momentum)",
+      "erc_weight": 0.4658,
+      "annualized_volatility": 0.0478
+    },
+    "factor_2_gbdt_residual": {
+      "source": "LEAD-010 (GBDT LambdaRankIC Orthogonal Residual)",
+      "erc_weight": 0.5342,
+      "annualized_volatility": 0.0417
+    },
+    "factor_correlation": -0.0086,
+    "erc_tolerance_delta": 2.741215514523443e-06,
+    "optimal_rank_buffers": {
+      "buy_percentile": 0.12,
+      "hold_percentile": 0.25,
+      "buy_rank_cutoff_description": "Enter if in top 12% within sector",
+      "hold_rank_cutoff_description": "Retain if in top 25% within sector; liquidate if drops below"
+    },
+    "achieved_turnover": {
+      "mean_daily_turnover_pct": 46.16,
+      "mean_monthly_turnover_pct": 969.29,
+      "mean_annualized_turnover_pct": 11631.48
+    },
+    "friction_schedule": {
+      "tier": "Stage A (Statutory Friction Only)",
+      "fno_single_leg_bps": 4.25,
+      "cash_single_leg_bps": 13.75,
+      "market_impact_kappa": 0.0,
+      "stage_b_recalibration_target_date": "2026-12-13"
+    },
+    "walk_forward_evaluation_scope": {
+      "n_folds": 34,
+      "train_days_per_fold": 252,
+      "test_days_per_fold": 21,
+      "universe_count": 187,
+      "annualization_standard": "sqrt(252)"
+    }
+  },
+  "monte_carlo_distribution_across_10000_paths": {
+    "median_net_sharpe": 1.5554,
+    "mean_net_sharpe": 1.5481,
+    "p5_net_sharpe": 0.1479,
+    "p25_net_sharpe": 0.967,
+    "p75_net_sharpe": 2.1115,
+    "p95_net_sharpe": 2.9455,
+    "fraction_positive_sharpe": 0.967,
+    "fraction_exceeding_1_5": 0.5257
+  },
+  "surface_smoothness_audit": {
+    "optimal_cell": "buy_12_hold_25",
+    "neighbor_count": 8,
+    "neighbor_cells": [
+      "buy_12_hold_30 (SR=1.4985)",
+      "buy_10_hold_25 (SR=1.4205)",
+      "buy_10_hold_30 (SR=1.3790)",
+      "buy_12_hold_20 (SR=1.3685)",
+      "buy_10_hold_20 (SR=1.2356)",
+      "buy_15_hold_25 (SR=0.9916)",
+      "buy_15_hold_30 (SR=0.9853)",
+      "buy_15_hold_20 (SR=0.7863)"
+    ],
+    "max_neighbor_sharpe_delta": 0.7691,
+    "all_neighbors_positive": true,
+    "is_smooth_plateau": false,
+    "verdict": "REJECTED_ISOLATED_SPIKE"
+  },
+  "grid_surface_summary": {
+    "buy_10_hold_20": {
+      "turnover": 1031.91,
+      "sharpe": 1.2356
+    },
+    "buy_10_hold_25": {
+      "turnover": 961.01,
+      "sharpe": 1.4205
+    },
+    "buy_10_hold_30": {
+      "turnover": 891.8,
+      "sharpe": 1.379
+    },
+    "buy_10_hold_35": {
+      "turnover": 791.42,
+      "sharpe": 1.3509
+    },
+    "buy_10_hold_40": {
+      "turnover": 709.1,
+      "sharpe": 1.4256
+    },
+    "buy_12_hold_20": {
+      "turnover": 1045.13,
+      "sharpe": 1.3685
+    },
+    "buy_12_hold_25": {
+      "turnover": 969.29,
+      "sharpe": 1.5554
+    },
+    "buy_12_hold_30": {
+      "turnover": 900.79,
+      "sharpe": 1.4985
+    },
+    "buy_12_hold_35": {
+      "turnover": 796.71,
+      "sharpe": 1.4296
+    },
+    "buy_12_hold_40": {
+      "turnover": 715.95,
+      "sharpe": 1.471
+    },
+    "buy_15_hold_20": {
+      "turnover": 1080.33,
+      "sharpe": 0.7863
+    },
+    "buy_15_hold_25": {
+      "turnover": 998.49,
+      "sharpe": 0.9916
+    },
+    "buy_15_hold_30": {
+      "turnover": 924.45,
+      "sharpe": 0.9853
+    },
+    "buy_15_hold_35": {
+      "turnover": 822.36,
+      "sharpe": 0.8798
+    },
+    "buy_15_hold_40": {
+      "turnover": 737.01,
+      "sharpe": 0.9073
+    },
+    "buy_18_hold_20": {
+      "turnover": 1102.89,
+      "sharpe": 0.9373
+    },
+    "buy_18_hold_25": {
+      "turnover": 1019.48,
+      "sharpe": 1.109
+    },
+    "buy_18_hold_30": {
+      "turnover": 947.42,
+      "sharpe": 1.0554
+    },
+    "buy_18_hold_35": {
+      "turnover": 836.43,
+      "sharpe": 0.8986
+    },
+    "buy_18_hold_40": {
+      "turnover": 752.14,
+      "sharpe": 0.984
+    },
+    "buy_20_hold_20": {
+      "turnover": 1120.72,
+      "sharpe": 0.662
+    },
+    "buy_20_hold_25": {
+      "turnover": 1045.89,
+      "sharpe": 0.8469
+    },
+    "buy_20_hold_30": {
+      "turnover": 970.79,
+      "sharpe": 0.7992
+    },
+    "buy_20_hold_35": {
+      "turnover": 862.58,
+      "sharpe": 0.6862
+    },
+    "buy_20_hold_40": {
+      "turnover": 766.58,
+      "sharpe": 0.8344
+    }
+  }
+}

@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use this software, research ledger, or paper in your work, please cite it as below."
+type: software
+doi: "10.5281/zenodo.25118385"
+title: "From Close to Open: Execution Timing and Turnover in a Machine Learning Backtest of Indian Equities"
+version: "v1.5.3-research"
+authors:
+  - family-names: "Randive"
+    given-names: "Parth"
+    email: "parthrandive30@gmail.com"
+    affiliation: "Independent Researcher"
+keywords:
+  - "financial machine learning"
+  - "deflated sharpe ratio"
+  - "market microstructure"
+  - "algorithmic trading"
+  - "failure modes"
+  - "emerging markets"
+  - "National Stock Exchange of India"
+abstract: >-
+  Empirical case study and reproduction suite documenting execution-timing, specification-fragility,
+  and multiple-testing failure modes across a cumulative 94-trial equity research ledger (Trials 1-93
+  primary evaluations plus post-freeze Trial 94 closing-location and range-volatility lag diagnostic)
+  on 187 National Stock Exchange of India (NSE) equities under modeled trading costs,
+  187-series data-hygiene remediation, SHA-256 data snapshot provenance, and Deflated Sharpe Ratio accounting.
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Randive"
+      given-names: "Parth"
+      email: "parthrandive30@gmail.com"
+      affiliation: "Independent Researcher"
+  title: "From Close to Open: Execution Timing and Turnover in a Machine Learning Backtest of Indian Equities"
+  year: 2026
+  month: 12

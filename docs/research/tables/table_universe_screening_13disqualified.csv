@@ -1,0 +1,14 @@
+symbol,company_name,industry,disqualification_stage,filter_threshold,observed_value,disqualification_reason
+IDEA.NS,Vodafone Idea Ltd.,Telecommunication,Stage 1: Price Floor,Share Price >= INR 50,INR 14.03,Fails price floor of INR 50.00 (observed INR 14.03)
+SUZLON.NS,Suzlon Energy Ltd.,Capital Goods,Stage 1: Price Floor,Share Price >= INR 50,INR 47.33,Fails price floor of INR 50.00 (observed INR 47.33)
+YESBANK.NS,Yes Bank Ltd.,Financial Services,Stage 1: Price Floor,Share Price >= INR 50,INR 22.89,Fails price floor of INR 50.00 (observed INR 22.89)
+HUDCO.NS,Housing & Urban Development Corporation Ltd.,Financial Services,Stage 4: Free Float Floor,Free Float >= 20.0%,18.2%,Fails minimum free float of 20.0% (observed 18.2%)
+IRFC.NS,Indian Railway Finance Corporation Ltd.,Financial Services,Stage 4: Free Float Floor,Free Float >= 20.0%,13.6%,Fails minimum free float of 20.0% (observed 13.6%)
+GROWW.NS,Billionbrains Garage Ventures Ltd.,Financial Services,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),1321 bars,"Fails minimum 12-month listing age requirement (1321 bars < 1,500 bars)"
+ICICIAMC.NS,ICICI Prudential Asset Management Company Ltd.,Financial Services,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),1132 bars,"Fails minimum 12-month listing age requirement (1132 bars < 1,500 bars)"
+LENSKART.NS,Lenskart Solutions Ltd.,Consumer Services,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),1335 bars,"Fails minimum 12-month listing age requirement (1335 bars < 1,500 bars)"
+LGEINDIA.NS,LG Electronics India Ltd.,Consumer Durables,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),1449 bars,"Fails minimum 12-month listing age requirement (1449 bars < 1,500 bars)"
+LTM.NS,LTM Ltd.,Information Technology,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),803 bars,"Fails minimum 12-month listing age requirement (803 bars < 1,500 bars)"
+TATACAP.NS,Tata Capital Ltd.,Financial Services,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),1456 bars,"Fails minimum 12-month listing age requirement (1456 bars < 1,500 bars)"
+TMCV.NS,Tata Motors Ltd.,Capital Goods,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),1321 bars,"Fails minimum 12-month listing age requirement (1321 bars < 1,500 bars)"
+TMPV.NS,Tata Motors Passenger Vehicles Ltd.,Automobile and Auto Components,Stage 5: Listing Age,Listing History >= 12M (>=1500 bars),1405 bars,"Fails minimum 12-month listing age requirement (1405 bars < 1,500 bars)"

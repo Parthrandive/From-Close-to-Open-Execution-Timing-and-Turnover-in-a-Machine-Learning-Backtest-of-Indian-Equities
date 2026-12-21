@@ -1,0 +1,24 @@
+{
+  "title": "From Close to Open: Execution Timing and Turnover in a Machine Learning Backtest of Indian Equities",
+  "version": "v1.5.3-research",
+  "upload_type": "software",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Randive, Parth",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "description": "Manuscript and replication materials for the Indian equity execution-timing study, including daily portfolio results, dated cost classifications, baseline and price-source checks, figures, and source code.",
+  "keywords": [
+    "Financial Machine Learning",
+    "Deflated Sharpe Ratio",
+    "Market Microstructure",
+    "Algorithmic Trading",
+    "National Stock Exchange of India",
+    "Negative Results",
+    "Execution Latency"
+  ],
+  "notes": "December 12, 2026 manuscript revision. The 93-trial selection ledger predates Trial 94 and the post-review diagnostics. The MIT License applies to the original software in scripts/ and src/. Creative Commons Attribution 4.0 International (CC BY 4.0) applies to the original manuscript, figures, documentation, and author-produced tables and results. Third-party materials retain their respective rights.",
+  "license": "cc-by-4.0"
+}

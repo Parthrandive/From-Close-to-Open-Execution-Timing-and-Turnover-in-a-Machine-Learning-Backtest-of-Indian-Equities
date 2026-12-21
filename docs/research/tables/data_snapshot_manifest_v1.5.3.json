@@ -1,0 +1,971 @@
+{
+  "manifest_version": "v1.5.3-research",
+  "generated_at_utc": "2026-12-09T08:44:39.679776+00:00",
+  "canonical_v153_snapshot": {
+    "description": "Unified SHA-256-pinned v1.5.3-research canonical dataset (Tables 1-10, Figs 1-2, Appendix A-B) incorporating point-in-time daily NSE F&O eligibility, Finance Act 2026 STT (2->5 bps from 2026-04-01), SEBI 0.02 bps RT fee, and 35 bps/month Cash SLB borrow carry.",
+    "primary_audit_report": "data/reports/universe/referee_audit_recalculation_20261209.json",
+    "prior_frozen_v150_report": "data/reports/universe/canonical_clean_pipeline_and_attribution_report.json",
+    "artifact_sha256": {
+      "data/reports/universe/referee_audit_recalculation_20261209.json": "1d93a0eaee97260a0b34ebc65cad1eea614f1c73cf29d60579d20bb9bea0f8bf",
+      "data/reports/universe/nse_fno_daily_eligibility_2024_2026.json": "fd1d1ffdeafc8c119f0e0a3f6cd406f9dcae76db6a17c17e9d11095e9a9009e6",
+      "data/reports/universe/canonical_clean_pipeline_and_attribution_report.json": "1952afc3d6721360945c6996a6db81f757f1a1e26fd40c2aa54ea6dbbb186d7d",
+      "data/reports/universe/nifty_universe_eligibility_audit.json": "01735e4aa18dfec8ce203dfd24eeeb64fa8e2e2faab6738cfb8bef5ac69757b3",
+      "data/reports/universe/official_numbers_appendix.json": "3bc83605420e17d79e040423759a51ca78e28c3cdd4a7039b9e19460c2883b0c",
+      "data/reports/universe/trial88_89_clean_calendar_sensitivity_report.json": "55d4fec287d50846e4325f3fd642f862fd70d0b6229c657da0abbbc82835f6a7",
+      "docs/research/tables/table_canonical_clean_22folds.csv": "90c6548e1495e8867e674f138e71334ca720060db0bc6ab2e56ca8c01df2089e",
+      "docs/research/tables/table_clean_calendar_sensitivity_trials.csv": "6a2f976b6c25effd9e9c6b7cf1d76f9ee8aae6f6879c645f12fa60aec37711bc",
+      "docs/research/tables/table_execution_latency_gauntlet.csv": "48ac7dee164e38d9e1ba95cf35a053a3890c5eed353ff61e8ceca50ce466aa47",
+      "docs/research/tables/table_fold_schedule_34folds.csv": "af19b1d953a30e7c4b0d21b2cc6c17dbaf4eb314c0b6fb8ccf305ff13d4613ad",
+      "docs/research/tables/table_universe_screening_13disqualified.csv": "be78bbb4a440ea3ef56c9da8a04d63e56577f24f3a91431b63effd1407ce3e06",
+      "data/reports/universe/trial90_historical_ticker_sensitivity.json": "3a9803a698eafb71f635ab44ec47c35971b2b42c00ebb91f274a5faf4f022749"
+    }
+  },
+  "parquet_mirror_provenance": {
+    "description": "Audited 187-equity raw parquet mirror used for Trial 94 diagnostic (Table 5) and Appendix A O2O fold ICs; identical to Nov 11 snapshot before 2026-04-13 and refreshed on 2026-11-12T04:33:59Z for the 3 INFRA-001 monitored stocks only.",
+    "refreshed_symbols": [
+      "HDFCBANK.NS",
+      "RELIANCE.NS",
+      "TATASTEEL.NS"
+    ],
+    "refresh_timestamp_utc": "2026-11-12T04:33:59Z",
+    "compaction_timestamp_local": "2026-11-23T16:47",
+    "n_symbols": 187,
+    "symbol_tree_sha256": {
+      "360ONE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "50693e50d3ff437b8529c97615aae16bb54804bec7078f002a8f0a5469df7b82",
+        "post_nov11_refreshed": false
+      },
+      "ABB.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "43c890875e7b3f0f02de141a27b756ed9d80cc0f924738f7e015e24801db8173",
+        "post_nov11_refreshed": false
+      },
+      "ABCAPITAL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e75709b0a40994dca14ab8a33109484c914ba348d7419d0a2736aae9ee9ae370",
+        "post_nov11_refreshed": false
+      },
+      "ADANIENSOL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "cc42dd4ee09f2437c2e92b002c0e3f9356be975b673b42918684abe7ebdff7e3",
+        "post_nov11_refreshed": false
+      },
+      "ADANIENT.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "30ccd4b4847c21e0808918609edfc1681d9a534f14a63ef5375b2adcd1964974",
+        "post_nov11_refreshed": false
+      },
+      "ADANIGREEN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ab08ff79173c8a2d75e4e6b6eba3ecbc891c54be09cc35a45d0bf32a7e0addf4",
+        "post_nov11_refreshed": false
+      },
+      "ADANIPORTS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "199d9015671044e429af2f83b603fe04af4f16626d390f9a777d6a83a3d38f78",
+        "post_nov11_refreshed": false
+      },
+      "ADANIPOWER.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4e34b972942412987b500039e70eec5b7c9308142e2aa1cbcdce0173445a3711",
+        "post_nov11_refreshed": false
+      },
+      "ALKEM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "603908274c34e9c412d19b61ab745ab5fce294def33dc4f45943661c881c0ff6",
+        "post_nov11_refreshed": false
+      },
+      "AMBUJACEM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "7801d1a9a59798df75db1835157214d5effec42501840556b297ef9a7faa6921",
+        "post_nov11_refreshed": false
+      },
+      "APLAPOLLO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "08e4534eec3112d5109fb90313f159a718ca9741dabf4c98d5ad33602af08b2b",
+        "post_nov11_refreshed": false
+      },
+      "APOLLOHOSP.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "59428f8a5e7e7615a82c419d4cbdae958981ccc1de93afa44fdd3d123fed9e23",
+        "post_nov11_refreshed": false
+      },
+      "ASHOKLEY.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "3acfc727309db87e923f5cc7c2116ef7fbf5e9c7104f3ac6034301db5eb494c3",
+        "post_nov11_refreshed": false
+      },
+      "ASIANPAINT.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ae89739def9f6b811569bfc9dc6fcdc3da194f71cd3f7ce4b20f69b3d31afcdd",
+        "post_nov11_refreshed": false
+      },
+      "ASTRAL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "397492678e337a62c594153f9a558f07b1834151258275e296c9996e94424fe4",
+        "post_nov11_refreshed": false
+      },
+      "ATGL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e154435b7445074c15c1bdc50095edda641f6a4feeee913a10e3783ee6a378e9",
+        "post_nov11_refreshed": false
+      },
+      "AUBANK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "863386736e6deb46b068154a2b2f657f27c2aae5602093e042950a17dbbd8455",
+        "post_nov11_refreshed": false
+      },
+      "AUROPHARMA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2e5ad1940a95d70c0bc8ece83a374ab3757f94b030cf15ec560e7c0aebdfa646",
+        "post_nov11_refreshed": false
+      },
+      "AXISBANK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "3d89d8bfabf33fde85c8e049b34416e69296bdc54ec6fe4211f652aab1fdc0d3",
+        "post_nov11_refreshed": false
+      },
+      "BAJAJ-AUTO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "b71c7fe2ba087d44dadba4cbba6453332e8a084781c55e0ebec332cce730409e",
+        "post_nov11_refreshed": false
+      },
+      "BAJAJFINSV.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d503f3c8f55ff2d35f2fc21efd80d28e9896779852c60de08c0e3beb1b7aacb7",
+        "post_nov11_refreshed": false
+      },
+      "BAJAJHLDNG.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e195296545acfaeba383844ee70ece2c112433073245828929d4fb5a7cb2a6ab",
+        "post_nov11_refreshed": false
+      },
+      "BAJFINANCE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "65c8787f0b3f4a4c0234894954168ce51e2c7df4a0065492e2f8851510974afc",
+        "post_nov11_refreshed": false
+      },
+      "BANKBARODA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "aaeaef09be6f8f03a7cd03d4e8ec472c74dd9cd6f0809c17cb90cad9b9cbe59e",
+        "post_nov11_refreshed": false
+      },
+      "BANKINDIA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "fc074aa90e5b0c032b3dbb4b4f512e6b5959b8568b835f95f878fbca9375ba15",
+        "post_nov11_refreshed": false
+      },
+      "BDL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "3abae02c3c82e3bfcd1cad5a7fdea4bdfc3c4e56b54f9355e3c02530595524d5",
+        "post_nov11_refreshed": false
+      },
+      "BEL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "a8b58cdfd81ed514e47537f4bf0fb4e59cd250d64696055169f604c91ae76b9b",
+        "post_nov11_refreshed": false
+      },
+      "BHARATFORG.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "1748cf4091bded9031e1419e494f286a9612b2e2a7bedb268e6f182f1c656032",
+        "post_nov11_refreshed": false
+      },
+      "BHARTIARTL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "441da10ea4985eca257c1c6656ca1316dcf9726a335dc5e7e7439813ddf8d7dd",
+        "post_nov11_refreshed": false
+      },
+      "BHEL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ea2b051d94b61ecb8e9ac91e18a7fd286c795e846db342df8754ad348ae476e2",
+        "post_nov11_refreshed": false
+      },
+      "BIOCON.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "7885a23588eb9e7949ed136fc35bda15a062a03f9a4520d3d4201fd3585e0648",
+        "post_nov11_refreshed": false
+      },
+      "BLUESTARCO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ad4a63a6973a62f57a6557e1a39e5266f4dc6b15f56b8b78c2d3a7fca6fc7b1f",
+        "post_nov11_refreshed": false
+      },
+      "BOSCHLTD.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "35c99add4a1a63d39ba924559da63372a14d3f962ba9b8f91b1cdfd7d7b29073",
+        "post_nov11_refreshed": false
+      },
+      "BPCL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "db1cbc38465a87f0cdad72c3fd2325d880f99ccdf6fa0f2a95fcbe77555121fa",
+        "post_nov11_refreshed": false
+      },
+      "BRITANNIA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "9e929cfdff36e0e1f8341b623feeacbec29a2fb56215b04f340faf0c37740437",
+        "post_nov11_refreshed": false
+      },
+      "BSE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "8b3b8dc0a3c877225e0a7ec96e3e08c2542e5b5718ddc3594855f722699f200f",
+        "post_nov11_refreshed": false
+      },
+      "CANBK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "89ed65cbd4a99e115e0e2ca347df0e283e2c89b345eba808e138deb980db9e93",
+        "post_nov11_refreshed": false
+      },
+      "CGPOWER.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "0c2df0f3b66f0f86bad6deccc39bfebf78c95f185eddb81773cdb9ffa34881d9",
+        "post_nov11_refreshed": false
+      },
+      "CHOLAFIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "275cedd365b1a55f29202c14850867ac2a68351d18054682b36ad95eb768007a",
+        "post_nov11_refreshed": false
+      },
+      "CIPLA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "5f1a01ec232c5fff917c6cbcf037e40dbddeabb23c9b6dc1964bc8ba98551fed",
+        "post_nov11_refreshed": false
+      },
+      "COALINDIA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "5d51aad9e6eed9f824cf911fba40953a6086d2972a50d6f4ff5c7a31cf170e18",
+        "post_nov11_refreshed": false
+      },
+      "COCHINSHIP.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "36b19dd0d983f75779c3ad37e95e842c4626d6a2ebd00e26158f77d0b9289989",
+        "post_nov11_refreshed": false
+      },
+      "COFORGE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e0c6565a075accd467e6159e7edbea5cd837eb6a05bf96514cd7587789198759",
+        "post_nov11_refreshed": false
+      },
+      "COLPAL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "32a8b6c18a92e2a39b5eb44d68822978e4bd46edb99a46d9de8aaab12b538d8a",
+        "post_nov11_refreshed": false
+      },
+      "CONCOR.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "b3f5ee80155b68e97d71a670bbc1cf72dc6bcd94d2a136416e7b82367d304880",
+        "post_nov11_refreshed": false
+      },
+      "COROMANDEL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "b13971097909b29c1da02ce216ff85df7e93d233413593fb176b825869af2a15",
+        "post_nov11_refreshed": false
+      },
+      "CUMMINSIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c26a8b5e85d99494a0ca671dfc845197f4af6ae8b2c8d6d1d942781f2421b78f",
+        "post_nov11_refreshed": false
+      },
+      "DABUR.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e6c056becb41e7ee7456cf84f6688943290a3829393ecdccbad1629554466b04",
+        "post_nov11_refreshed": false
+      },
+      "DIVISLAB.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "b368e9eb8bc97c45c9641c3fcbc1681547b610d04217b9a9613609c86a14c8cb",
+        "post_nov11_refreshed": false
+      },
+      "DIXON.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2befcab7a5b93625c78bc36b3eb548a91a050357195c0ff390469b2d9347a823",
+        "post_nov11_refreshed": false
+      },
+      "DLF.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "aa68688233a570f7293735d26c257f972516a57360a21b140322d17bb7fb59c1",
+        "post_nov11_refreshed": false
+      },
+      "DMART.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "70f2e880ca393af3c7356b46d8c5e9e0f3cb4970aefc728c6794ff2d8c9f739e",
+        "post_nov11_refreshed": false
+      },
+      "DRREDDY.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "3dcbe239ecefad7474a183954bbbad5188de9a2f0c9570791e61baec3a277fce",
+        "post_nov11_refreshed": false
+      },
+      "EICHERMOT.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "7d564fe1be4f1d6718d821f53b151e458b1986fd78d4cd06688f4ee73b1ec1e5",
+        "post_nov11_refreshed": false
+      },
+      "ENRIN.NS": {
+        "n_files_2023_2026": 16,
+        "tree_sha256": "2aac7a9808302a897f68ff82c45e13252dacd8d668635b59664a798ed9403451",
+        "post_nov11_refreshed": false
+      },
+      "ETERNAL.NS": {
+        "n_files_2023_2026": 18,
+        "tree_sha256": "aebb6dc0373d9372c060d65c7b85797c75ea3ec69bd7fc8f166113619e2eabc4",
+        "post_nov11_refreshed": false
+      },
+      "EXIDEIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ed80048fdabfb7c0121de2de45c59d4d4b03d31e9a7a8c8fc277fead610719d4",
+        "post_nov11_refreshed": false
+      },
+      "FEDERALBNK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "1adeb621a1c203ad03281c29b035bd03181e61084ee00287328098eface6e0a0",
+        "post_nov11_refreshed": false
+      },
+      "FORTIS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "bd4059d7b9fdfa9778898492f4605578e766072773495ce811bc4d7df83063b9",
+        "post_nov11_refreshed": false
+      },
+      "GAIL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4735ebf32fd8d30328a048e7a4c8080bc618427ea1d9af365f8c159874ab03aa",
+        "post_nov11_refreshed": false
+      },
+      "GLENMARK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "47a7d1e7842bde9d9f017a1983cc483982d2e786720a18192929c808890ddbf9",
+        "post_nov11_refreshed": false
+      },
+      "GMRAIRPORT.NS": {
+        "n_files_2023_2026": 22,
+        "tree_sha256": "922b027f36f1664646d4a02121723e5e1d598b1785de5b29fd5785418a7d968e",
+        "post_nov11_refreshed": false
+      },
+      "GODFRYPHLP.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "dcc7553efc1c5ecff31b76d39ddb9632c88a15a2efd93db09548cdc4478de5bc",
+        "post_nov11_refreshed": false
+      },
+      "GODREJCP.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e0a4302aa067c29464ca467ad603d6ebdf25f41b8ee517076673202f49a810fb",
+        "post_nov11_refreshed": false
+      },
+      "GODREJPROP.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "f82d7507b2931479aca5762b9dfa1ee18cdd7c00c8689163f06201a4e4884f29",
+        "post_nov11_refreshed": false
+      },
+      "GRASIM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "1be7970f30d1b699bce07fb6998f221f30edd5e7f473ee1c08222a040fb908ea",
+        "post_nov11_refreshed": false
+      },
+      "GVT&D.NS": {
+        "n_files_2023_2026": 23,
+        "tree_sha256": "3c04601fdd8bdcd68b1f554a3cc73e39742eb161b7c61ff6793bc25b4faa9479",
+        "post_nov11_refreshed": false
+      },
+      "HAL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "56fca5d810ec746a54bff62b97b0ff4ce0d24607ab52f10a16a9f613fa897365",
+        "post_nov11_refreshed": false
+      },
+      "HAVELLS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "0e3bf90a14cd1ffa032bcdc5547289a74ad79de87617e745b3a47cb5e2a71a94",
+        "post_nov11_refreshed": false
+      },
+      "HCLTECH.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "16aaa910a1c81a1918aeb9dd6082e3071f89ac6e575029dc904fcc45a4c9dadd",
+        "post_nov11_refreshed": false
+      },
+      "HDFCAMC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d10a2cf4caae01a986fb4401d11519c9a1ffa879c98316bb642d5defdb02e24c",
+        "post_nov11_refreshed": false
+      },
+      "HDFCBANK.NS": {
+        "n_files_2023_2026": 43,
+        "tree_sha256": "3c4aabfd94c236031712129d53bdbd1e2874f32eb08446bae3119481147ff08f",
+        "post_nov11_refreshed": true
+      },
+      "HDFCLIFE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "7d43a6efde28e8f566d35efbeef3af88d62812025a430661a5e6ae262f26e784",
+        "post_nov11_refreshed": false
+      },
+      "HEROMOTOCO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "942c7aab737c0b978107a660d33b7640e252852c34027f55a8836fc897df8341",
+        "post_nov11_refreshed": false
+      },
+      "HINDALCO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "87302ff85b55f6b97cf926dce3c766d5b164d5ce09c7f300a02d46bd5005bf88",
+        "post_nov11_refreshed": false
+      },
+      "HINDPETRO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "6ad12d457758304ea1679fa35d02a6bbfb5694cce7e6969505120038901a543a",
+        "post_nov11_refreshed": false
+      },
+      "HINDUNILVR.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2651af99e0404b286c5685d63067a363d2060f214c8f270a3f1de9f6dc44be35",
+        "post_nov11_refreshed": false
+      },
+      "HINDZINC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c672ba10000c4f19a4b441a4e77b6800b2d404c28487f130a842aa7557c5f58e",
+        "post_nov11_refreshed": false
+      },
+      "HYUNDAI.NS": {
+        "n_files_2023_2026": 24,
+        "tree_sha256": "6c4076581383f480e9b840ab80d280f5626aa84a7917f10fd0739eb50b76b3ae",
+        "post_nov11_refreshed": false
+      },
+      "ICICIBANK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "141dc35605f43baf37359f300bb38bc01be65c6fd7046b4a00b8d852503ecd46",
+        "post_nov11_refreshed": false
+      },
+      "ICICIGI.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "da4671d14c3c98ecee79307a7c9e67a040ee49694e61a74db7ded5d1fa658d8e",
+        "post_nov11_refreshed": false
+      },
+      "IDFCFIRSTB.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d56e9cb83bab24cd74dd13e87841197827d3f81137741eb8976547f2b5b1057d",
+        "post_nov11_refreshed": false
+      },
+      "INDHOTEL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "aed0e5c9fea22e79344eb9917a4e9e63e59437b5e130d70cb01bf02fc26c1c1c",
+        "post_nov11_refreshed": false
+      },
+      "INDIANB.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2f7628e2c1f590487acf4af9a0e13d2e66daeaed15f47af521226066a4c6bfc1",
+        "post_nov11_refreshed": false
+      },
+      "INDIGO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ed338a6fb4a470eb641ded81c0e17f442e8e0e76ed418bf7316b82502ff1e5e2",
+        "post_nov11_refreshed": false
+      },
+      "INDUSINDBK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "89515bc8dccc292a8bb040570fd9ec0d16e4d561f42c4d2c1e4ae744545a0dbb",
+        "post_nov11_refreshed": false
+      },
+      "INDUSTOWER.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "6c325129815b8ad74c897df4aa14e4146d88c26b24f20a3123b413c36af441b4",
+        "post_nov11_refreshed": false
+      },
+      "INFY.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e207eb89c1195119904659008ed1c60eb96e84d3671f7e668c9c3369fe5064ae",
+        "post_nov11_refreshed": false
+      },
+      "IOC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "434ab10899cb7b226921eb44a3d5af1fc60f5990ca3978aacdb250532a043251",
+        "post_nov11_refreshed": false
+      },
+      "IRCTC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e680b3f0a01254a1c874f8cbbdb8fa97c3789c7df58a76660c536b215566a55e",
+        "post_nov11_refreshed": false
+      },
+      "IREDA.NS": {
+        "n_files_2023_2026": 34,
+        "tree_sha256": "283d1d226769c3656ed7f3a102315cbf59c6d938789ad477d4536e1744708030",
+        "post_nov11_refreshed": false
+      },
+      "ITC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4b0df33f0d0a59860e073c9a4bc4377d5b82884b9c5224d7e515f2d1f0b41c4b",
+        "post_nov11_refreshed": false
+      },
+      "JINDALSTEL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4956e343b0ac7249f681543ef611f03cdb5070a6f82ab6512352d91fbbaacbb9",
+        "post_nov11_refreshed": false
+      },
+      "JIOFIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "73f9ada4ee3761f49656d584bd1072d04be6beaff6d267098f7e2d3eff15cc60",
+        "post_nov11_refreshed": false
+      },
+      "JSWENERGY.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "8ecd81b24d7d5c1138b0d18750b50e4a8afde20cc07dd8169c896ec5035f70b4",
+        "post_nov11_refreshed": false
+      },
+      "JSWSTEEL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d609836e4607f3622f8c9196c72f0bfbf4be6e52e87207a7f7ad2612877c8165",
+        "post_nov11_refreshed": false
+      },
+      "JUBLFOOD.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "33fb22843d393c6d8e1f05dcd3e006f80aa019e95245afa26bd5a04b25ff662c",
+        "post_nov11_refreshed": false
+      },
+      "KALYANKJIL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "cc8799471c982f2cbfe91fb0ddd81833cde90e123eba86af29459323d95ff46a",
+        "post_nov11_refreshed": false
+      },
+      "KEI.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "84b139952595457cb6e5624204b64ba76360ad2f6a52750bffd9439f022f4ad5",
+        "post_nov11_refreshed": false
+      },
+      "KOTAKBANK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "102371ba2c1b13fc3130ffe40480ec20af6aff97d20ffe8dda90241d09368a27",
+        "post_nov11_refreshed": false
+      },
+      "KPITTECH.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "6062a027c85aa40d311557ae24f9528e211c1f493cbd020a57f2a9a6dbcc793f",
+        "post_nov11_refreshed": false
+      },
+      "LAURUSLABS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "50a573275ca98b56499cd65a18eaaca9789c03ff006bd8f89571845f3aa98982",
+        "post_nov11_refreshed": false
+      },
+      "LICHSGFIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2145e42c927d00dc6f878c153702e74f65523a2503137b038a473a5e145ac6b8",
+        "post_nov11_refreshed": false
+      },
+      "LODHA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "7e015d5a2edf58ee6891580e3c5a4c765fecdef234a3997020265e7d7ce3fcdc",
+        "post_nov11_refreshed": false
+      },
+      "LT.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "0a79279a20b06fd2896f12c546960edf1d6e0ea6856b7cc1c1fbe92994073875",
+        "post_nov11_refreshed": false
+      },
+      "LTF.NS": {
+        "n_files_2023_2026": 30,
+        "tree_sha256": "144e326c413565bd1085bcdd505bdef5a49bc34652a2ea2ec9d4a23d3dee5eec",
+        "post_nov11_refreshed": false
+      },
+      "LUPIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "9c9f944508573e5832eafc1f10825311a1dc757d8c3bd672aded7478de6e0cf6",
+        "post_nov11_refreshed": false
+      },
+      "M&M.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "959712369ed462b98b6193a1446189b2fb94cff48daab5687be94010aebed538",
+        "post_nov11_refreshed": false
+      },
+      "M&MFIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c7679339a3be7a4a24aee9901cc184fbed3df920db2ad4b5d21899608499cb3d",
+        "post_nov11_refreshed": false
+      },
+      "MANKIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "1c01084e4248aeaa325a52532ae4ef0923ac1ee0eebe6505939436c2027f8ed5",
+        "post_nov11_refreshed": false
+      },
+      "MARICO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d2b29465de4e884a247ca435550e19b5bc31273286c134ae43d54857da44ec62",
+        "post_nov11_refreshed": false
+      },
+      "MARUTI.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "0a32f0322a123e75e9358f0ab2e2cb8cf493edc2b22bf2e8b8466b6228807f64",
+        "post_nov11_refreshed": false
+      },
+      "MAXHEALTH.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "f3306eb6d57710a5a1c92f9cf87639291a88f55ce28a1c5107c03a63468c8596",
+        "post_nov11_refreshed": false
+      },
+      "MAZDOCK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "aa397601824dae7dc616f512c85df8f5b83cc24f58b97d69f4f9e12aa2ffe22c",
+        "post_nov11_refreshed": false
+      },
+      "MCX.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "71441b49849bd9fa41199348e379cdcad51dda8271ceed8123281e036cf9aa5e",
+        "post_nov11_refreshed": false
+      },
+      "MFSL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c80d462a5131799867860f943c5f9a6e49093231b6c287fe87d741a6ed1d2f77",
+        "post_nov11_refreshed": false
+      },
+      "MOTHERSON.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "579f371374c5e2d9070204e154e93f567638c09d02faa6ab73240b484f3f9e1b",
+        "post_nov11_refreshed": false
+      },
+      "MOTILALOFS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "df4eed8838eee9faed29b4c59aab8b1fa7c6882429b4c84736c9dc690d68012c",
+        "post_nov11_refreshed": false
+      },
+      "MPHASIS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "6d2a713807fe255d72f61fd1b3428f415c50f4a77e60175e0ab4aca8bc0eec99",
+        "post_nov11_refreshed": false
+      },
+      "MRF.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "517be11dac866ff4e7f509fc58fc32a8cf06deb27d6e7480a43cc98c7c0d4b1f",
+        "post_nov11_refreshed": false
+      },
+      "MUTHOOTFIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c2cd2d7bb10690a4d5dbdce0fc6a8df9aa48ee47bcff2252a2b9f73f30f0fad2",
+        "post_nov11_refreshed": false
+      },
+      "NATIONALUM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "9253a9eec687bad25899049f6a0493adec1d4314cd8517ee2606df981e6a703e",
+        "post_nov11_refreshed": false
+      },
+      "NAUKRI.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4652c8178cc7f3100eb1292751c87451575c2c3c9494aa20ff0ed9723ce819a1",
+        "post_nov11_refreshed": false
+      },
+      "NESTLEIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "318e69d4fe25ef26a4893b908e6b84591228b627c38805611cf08e73489ee7ba",
+        "post_nov11_refreshed": false
+      },
+      "NHPC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "33757e295f94aedb695f6570b7694adea69234b19fa18b31bc725b2faec3424b",
+        "post_nov11_refreshed": false
+      },
+      "NMDC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "af8a78f6b28926c01d590519722849987e9583ae9a3ce9589a566f5b24bbe33c",
+        "post_nov11_refreshed": false
+      },
+      "NTPC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "7ae077ca46c03b9a2e194ba30f8a1a87ff9bde9809db2e9c45aada1238e8b2d6",
+        "post_nov11_refreshed": false
+      },
+      "NYKAA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "528f60a9f398cf2efa9fd4dd42420ddb2767ded18783e6db2387969304397935",
+        "post_nov11_refreshed": false
+      },
+      "OBEROIRLTY.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "fd93a984c384649a613ac8cc6f32aefb538aab35f40d82601cb277695d374ea4",
+        "post_nov11_refreshed": false
+      },
+      "OFSS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "febb139e43409d634d16147292041df554fe744236f191c120178e10d79ab5e6",
+        "post_nov11_refreshed": false
+      },
+      "OIL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d37c2c5a97ea1358e574d8bcff70dab6fcf55d2ded4b1aaef4bed4fc02cbb489",
+        "post_nov11_refreshed": false
+      },
+      "ONGC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "dbe309805e40111f200146e19d25748e65c5552ac1a829251b0c38a92d09a2ec",
+        "post_nov11_refreshed": false
+      },
+      "PAGEIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "bc14eee6bdb370de2033964c6667b14df378ef9fa67c2584d861d63312cd2dd6",
+        "post_nov11_refreshed": false
+      },
+      "PATANJALI.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2b093538289177cb14cf9ce6a22853e7efbdf4691a62a047e60a2345ac499c25",
+        "post_nov11_refreshed": false
+      },
+      "PAYTM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "180d43a7bf7e12fed5d598c2f9bb4aa47e85b0707c5d6f50b0bf68766f928ff1",
+        "post_nov11_refreshed": false
+      },
+      "PERSISTENT.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "8f5fddcd42d2147bd1c4e2cc75a42a8630341fe44a22139d2671ce1290799bf2",
+        "post_nov11_refreshed": false
+      },
+      "PFC.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "3a8bf444aabfb122d97a932b71b190863bf22c4b52bb9e253bb899efaf8f0873",
+        "post_nov11_refreshed": false
+      },
+      "PHOENIXLTD.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2a76b4900f4a17a599f756bf7f28f8c028d6092bdeb6c1db753e259f93f0c62a",
+        "post_nov11_refreshed": false
+      },
+      "PIDILITIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "a820bd003e319f4bb497a4d19b08be91efd4ca54e48d997f964e278956f5b380",
+        "post_nov11_refreshed": false
+      },
+      "PIIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "eca8adbfbe231023302e1e9438ced24ca1c6849863b5536b435b8ffe070eb005",
+        "post_nov11_refreshed": false
+      },
+      "PNB.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "90666d685201f6b7f6a43f610472b2a61b4a5ebeb50a58e25990afde6885ca44",
+        "post_nov11_refreshed": false
+      },
+      "POLICYBZR.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d9d1825b4b93b6bd25d4bd93a92dfef3ea930f559595afe7a49fc53082471f63",
+        "post_nov11_refreshed": false
+      },
+      "POLYCAB.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e8845b1f8215eebc079e211304196eb8649cb5f6ff30bc723689ac30c38506da",
+        "post_nov11_refreshed": false
+      },
+      "POWERGRID.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "3be078febafb063ec61ac1c5c321a676dc5e8daa154b15c756377947ab6e7836",
+        "post_nov11_refreshed": false
+      },
+      "POWERINDIA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "a257c1408f1b07f3f0b84aaa374b2d18310bdc134dd4382cb23622cfbfe9d39a",
+        "post_nov11_refreshed": false
+      },
+      "PREMIERENE.NS": {
+        "n_files_2023_2026": 25,
+        "tree_sha256": "ab23bb950c7eacfd0d15ff38618eae3c6c3322a8d75052659629c5d1225439c5",
+        "post_nov11_refreshed": false
+      },
+      "PRESTIGE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "dc62d2fcc77409130cfc07acdaba0161f5b5889f0123968807cfb143bb935eb5",
+        "post_nov11_refreshed": false
+      },
+      "RADICO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "f4a8e33a2974d27ba9d83fa62123e0f3a35fbec132e94f027c196f137fb5beb2",
+        "post_nov11_refreshed": false
+      },
+      "RECLTD.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4bb872193f0a75ba1b35e72d79dc79d3043c29a857cb139e5fd614b525687c35",
+        "post_nov11_refreshed": false
+      },
+      "RELIANCE.NS": {
+        "n_files_2023_2026": 43,
+        "tree_sha256": "e90c0a2ea5369fb5d917cfc0d73c3ced4982ebd1b8b1af972c31fabf1378833b",
+        "post_nov11_refreshed": true
+      },
+      "RVNL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ee9bf7d52877897970cd6673d272e21f88ba0abe5f74af7b0b751c95ea7c8dd1",
+        "post_nov11_refreshed": false
+      },
+      "SAIL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "717b9764e403b385848786c0613d132adb5285504d12185575793535b7859a4e",
+        "post_nov11_refreshed": false
+      },
+      "SBICARD.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "50a24779e9095e77d822ea51838f2be294a2ff47220e22e602aa68a3b6a5ad85",
+        "post_nov11_refreshed": false
+      },
+      "SBILIFE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2fbd8ef181199b65bff82c33d27855b07f2db05cddf14af1174647649059551f",
+        "post_nov11_refreshed": false
+      },
+      "SBIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "eb3eaa7eb1b882ef7c9bce42f68e4c0acc1536223308658d0d0359f36eaa0fb7",
+        "post_nov11_refreshed": false
+      },
+      "SHREECEM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "06bec16891b248acbf2e9f3786973d675f343763a4b030b9a829d0b3fd1af1af",
+        "post_nov11_refreshed": false
+      },
+      "SHRIRAMFIN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c32f8f9f7e087b94187c39a50ca66dede212fe4c050ffcad0a1a4a1a4b4db48c",
+        "post_nov11_refreshed": false
+      },
+      "SIEMENS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "5d54d5f7003004a105b4272c88aca104fbf62b6c608b68fd2e269b9e4f7118ef",
+        "post_nov11_refreshed": false
+      },
+      "SOLARINDS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "66f184292e181a77c2cccc974c23b8daea32d809b797c0d6ab11e32f5044763d",
+        "post_nov11_refreshed": false
+      },
+      "SRF.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "13499cf9da3c8057874f58ba087914ce41742bff9a994cad718d8a57f8207b9b",
+        "post_nov11_refreshed": false
+      },
+      "SUNPHARMA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "fc4e3f3b1688f35056ee6940d19e7d12653e9a380ecec0b6b775e86c2a443787",
+        "post_nov11_refreshed": false
+      },
+      "SUPREMEIND.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "8e5582b5ed7e475ccdb76e8008fea903d802c5343b8c4eb89949afff2a76e779",
+        "post_nov11_refreshed": false
+      },
+      "SWIGGY.NS": {
+        "n_files_2023_2026": 23,
+        "tree_sha256": "f6ba311461b83e1b3a4393517d57fe2d1ad49bda2b9c38b6d9a759a0230a50d7",
+        "post_nov11_refreshed": false
+      },
+      "TATACOMM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "94627015cea4664ccc14f4263a805c96b1f36036fdbdaa551c95a3708de75f8b",
+        "post_nov11_refreshed": false
+      },
+      "TATACONSUM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ca4a0dc758cd54cbb4f3df5f6928edecf956692eacc038efe538afc3f01203df",
+        "post_nov11_refreshed": false
+      },
+      "TATAELXSI.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "2a66389e236f14b676d6182d68a74945199ecaf0a28cf3ec3d9768a36da1d14d",
+        "post_nov11_refreshed": false
+      },
+      "TATAINVEST.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "80d00bd088d168822651cf1b6bb27e35247c53b743fdfbe22edb3abb47f76310",
+        "post_nov11_refreshed": false
+      },
+      "TATAPOWER.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4ac4e3c6a9c0dabe64e937a20f19cfef6fec26f2e6c5d8dbc1e20221c8d9878d",
+        "post_nov11_refreshed": false
+      },
+      "TATASTEEL.NS": {
+        "n_files_2023_2026": 43,
+        "tree_sha256": "e2a22f23556a7a45ac6263f23e72a3bbf89a97c25c7665c188c13e4902c33d59",
+        "post_nov11_refreshed": true
+      },
+      "TCS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "917df07af5500afe6f6e6cec805ea68d13137d962b8b489ecf6a1e225d783878",
+        "post_nov11_refreshed": false
+      },
+      "TECHM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "88ef80f17348a8ee0ec96539627b0297baa8f23f642f226fab346313cb2f0e24",
+        "post_nov11_refreshed": false
+      },
+      "TIINDIA.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "a2f862099ec72c367b776e962141087bc7f62cee13b527ce2d5fb33d88849da5",
+        "post_nov11_refreshed": false
+      },
+      "TITAN.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c25bdd91bcd0cd5648e5a2ceb847a2245a674d0e675613a392cd4e0a8e25db95",
+        "post_nov11_refreshed": false
+      },
+      "TORNTPHARM.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "e42c5f642732ba13ead8c1d6a82f9af08c90de57bba2e51b287026cdc144f284",
+        "post_nov11_refreshed": false
+      },
+      "TRENT.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "883b21f554b29eeb048085a1ea82ac8e2e6b4c31a901dd578ac10f6a49341f18",
+        "post_nov11_refreshed": false
+      },
+      "TVSMOTOR.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "1f8f30d21519932caf4b5bda98e8f51148542762c4eb7b2c2083beae49a955cf",
+        "post_nov11_refreshed": false
+      },
+      "ULTRACEMCO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "0636435865ae82b1296f218d8d6979103d907cb49baff5d62290171063cc8117",
+        "post_nov11_refreshed": false
+      },
+      "UNIONBANK.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "c43cb780559ef506f67e403dbe2c4757d4cd9895d5ce3130e2b35b2a2995efa7",
+        "post_nov11_refreshed": false
+      },
+      "UNITDSPR.NS": {
+        "n_files_2023_2026": 28,
+        "tree_sha256": "b47bb27e2f818e9665375183e97300f18b95c4f3d8081f4408d951cf362bc8a7",
+        "post_nov11_refreshed": false
+      },
+      "UPL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "3d41e8db08aa0efb56e6952366ff8aa162e198101c49bba12c562a701a9bfc37",
+        "post_nov11_refreshed": false
+      },
+      "VBL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "d2478c5cab2b19b79169baaa255e8743201525255a485e8c03f33faea1bb60e6",
+        "post_nov11_refreshed": false
+      },
+      "VEDL.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "ebf155676e41dabf2a72e79bd14e608e9520e259cd7cd930a1eb92350d9e1f07",
+        "post_nov11_refreshed": false
+      },
+      "VMM.NS": {
+        "n_files_2023_2026": 22,
+        "tree_sha256": "96cc9534a316f86ba1e25fa550e8bd8f73542eac102e28a2dcfe14006f99dea4",
+        "post_nov11_refreshed": false
+      },
+      "VOLTAS.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "4d3a2aa3d92e666c37b4bb4d75637a5a50819fc94283558cd7c87e903ea480d6",
+        "post_nov11_refreshed": false
+      },
+      "WAAREEENER.NS": {
+        "n_files_2023_2026": 24,
+        "tree_sha256": "9acac5cb45f2268e77164f46064b213c740c8d0ba5f20cbf4f24158795d68cfd",
+        "post_nov11_refreshed": false
+      },
+      "WIPRO.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "f0a544b9480ac841f4e0412f476f2ac5fb8c16cceca7768c998a5e63fdda7f02",
+        "post_nov11_refreshed": false
+      },
+      "ZYDUSLIFE.NS": {
+        "n_files_2023_2026": 37,
+        "tree_sha256": "567f7bef75267ffa8d07063cb86521917ee26d1ed2ea799866ddaeb74f23ea32",
+        "post_nov11_refreshed": false
+      }
+    }
+  }
+}

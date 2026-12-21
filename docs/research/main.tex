@@ -1,0 +1,681 @@
+\documentclass[11pt, a4paper]{article}
+
+% === Essential Packages ===
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{textcomp}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{array}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{3pt}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage[round]{natbib}
+\usepackage{microtype}
+
+\setstretch{1.17}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{2em}
+\bibliographystyle{apalike}
+
+\hypersetup{
+    colorlinks=true,
+    breaklinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue,
+    pdftitle={From Close to Open: Execution Timing and Turnover in a Machine Learning Backtest of Indian Equities},
+    pdfauthor={Parth Randive}
+}
+
+\title{\textbf{From Close to Open: Execution Timing and Turnover in a Machine Learning Backtest of Indian Equities}}
+
+\author{
+  \textbf{Parth Randive} \\
+  Independent Researcher \\
+  \href{mailto:parthrandive30@gmail.com}{\texttt{parthrandive30@gmail.com}}
+}
+
+\date{December 9, 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+I study a close-generated stock ranking on 187 Indian equities. The benchmark assumes the entire portfolio can fill at the closing price used to compute the signal. Across the original specification and six retrained variants, net Sharpe is 1.09 to 1.88 points lower with next-open entry. The largest difference occurs in the corrected 461-session run: $+1.24$ at the close versus $-0.64$ at the next open (paired 95\% block-bootstrap interval for the difference $[1.28,2.56]$). This interval is conditional on that specification. The first overnight gap accounts for 74.4\% of its gross close-to-close return. The ranking still predicts open-to-open relative returns weakly (mean rank IC $+0.017$, HAC $t=3.82$), but modeled trading and borrowing costs exceed gross returns. In a post-hoc comparison, buffered momentum turns over 2.91\% of the book daily versus 41.89\% for the combined portfolio. Using exchange open-to-close price ratios in a sensitivity check gives a next-open net Sharpe of $-0.73$. Portfolio thresholds were calibrated on overlapping historical dates.
+
+\vspace{0.8em}
+\noindent \textbf{Keywords:} Financial Machine Learning, Deflated Sharpe Ratio, Execution Timing, Transaction Costs, Negative Results, Emerging Markets, National Stock Exchange of India.
+
+\vspace{0.35em}
+\noindent \textbf{JEL Classification:} C45, C52, C53, C58, G11, G14, G17
+\end{abstract}
+
+\newpage
+
+\section{Introduction}
+
+Research on financial backtesting identifies several threats to inference, including transaction costs, lookahead execution timing, errors in historical market data, and undisclosed search bias \citep{bailey2014pseudo, harvey2016cross, lopezdeprado2018advances, arnott2019alices}. None of these individual pitfalls is new: practitioners and econometricians have long warned about turnover drag \citep{novymarx2016taxonomy}, close-fill assumptions, and multiple-testing inflation \citep{white2000reality, hansen2005test, bailey2014deflated}. Rather than surveying known mistakes as a general taxonomy, this paper offers a tightly scoped case study built around one cross-sectional equity signal under institutional Indian market constraints.
+
+\subsection{Related Literature and Positioning}
+The empirical literature on quantitative anomalies documents a pervasive gap between published simulations and realizable returns. Starting with the classic momentum anomaly of \citet{jegadeesh1993returns}, researchers have documented that cross-sectional equity anomalies suffer substantial post-publication decay \citep{mclean2016does}. In a comprehensive replication of 452 cross-sectional anomaly variables, \citet{hou2020replicating} use NYSE breakpoints and value-weighted portfolio returns and find that roughly 65\% of published anomalies fail to clear standard statistical hurdles ($|t| \ge 1.96$), and up to 82\% fail when evaluated against multiple-testing thresholds ($|t| \ge 2.78$). Implementation costs can further reduce returns: while institutional execution algorithms can amortize costs for slow-moving factors such as value and momentum \citep{frazzini2018trading}, higher-frequency anomalies face severe turnover penalties that erode gross alphas \citep{novymarx2016taxonomy}.
+ \citet{lou2019tug} document continuation within overnight and intraday returns and reversal across the two periods. \citet{berkman2012attention} relate elevated opening prices to attention and subsequent intraday reversal. Short-horizon reversal also has a longer empirical history \citep{jegadeesh1990predictable}. These findings motivate separating the first overnight gap from returns available after entry. The present data measure prices and cannot identify the investor behavior behind them.
+Econometricians have established formal methodologies to detect backtest overfitting and data snooping \citep{white2000reality, hansen2005test, bailey2014deflated, harvey2015backtesting, bailey2017probability}. Tree ensembles performed well on the medium-sized tabular datasets studied by \citet{grinsztajn2022why}. Here I use LightGBM \citep{ke2017lightgbm} with a custom objective based on the pairwise ranking framework of \citet{burges2010lambdamart}.
+
+This case study quantifies how much of a close-generated ranking survives next-open entry under dated Indian trading costs. It addresses three questions about the backtest.
+\begin{enumerate}[leftmargin=*, itemsep=0.2em, topsep=0.2em]
+  \item \textbf{Timing and return attribution:} Holding model weights, universe filters, and point-in-time Indian cost modeling fixed across 461 matched out-of-sample days on the corrected panel, shifting solely from idealized full-book close fills to next-day open pricing strips out the first overnight gap ($+12.45$\% Gross ARR) and lowers Net Sharpe by $1.88$ points, from $+1.24$ to $-0.64$.
+  \item \textbf{Sensitivity to specification and prediction averaging:} Next-open net Sharpe estimates change sign and magnitude across specifications that differ in fold boundaries, training windows, checkpoint averaging, and timestamp treatment. Their individual effects remain unidentified.
+  \item \textbf{Portfolio parameter selection:} I document how I selected the portfolio weights and rank thresholds on overlapping historical data. The calibration record flagged the selected threshold pair as an isolated peak.
+\end{enumerate}
+
+Three concise research questions structure the case study:
+\begin{itemize}[leftmargin=*, itemsep=0.2em, topsep=0.2em]
+  \item \textbf{RQ 1 (Execution Timing):} How much predictive concordance and net performance survive point-in-time NSE F\&O, statutory tax, and SLB borrow costs when idealized close fills are replaced by next-day open and lagged fills?
+  \item \textbf{RQ 2 (Specification Sensitivity):} Do clean-calendar repairs, training-window perturbations, fold shifts, or checkpoint averaging alter predictive concordance or reverse trading conclusions?
+  \item \textbf{RQ 3 (Multiple-Testing Deflation):} After adjusting for 93 cumulative trials, does any next-open specification pass the 0.95 Deflated Sharpe Ratio (DSR) gate?
+\end{itemize}
+
+\section{Experimental Data, Cost Architecture, and Pipeline Defects}
+
+\subsection{Universe Construction, Frequency Standards, and Survivorship}
+India's NSE ranked as the world's largest derivatives exchange by contract volume in 2024 \citep{fia2024etd}, with single-stock futures serving as the primary vehicle for short positioning without physical borrow fees. From 200 liquid NSE candidates, six eligibility screens---share price $\ge$ INR 50, six-month average daily value $\ge$ INR 100 million, OHLCV-based Parkinson--Amihud quarterly impact cost proxy $\le 0.50$\%, free float proxy $\ge 20$\% (assigning a 45.0\% default fallback to 198 of 200 names where vendor float histories are absent), listing history $\ge 12$ months, and $\le 5$ trailing three-month circuit-hit proxy events (defined from OHLCV as hourly moves $\ge 9.8$\% across $\sim 375$ hourly bars)---exclude 13 names and leave 187 equities. The frozen daily BhavCopy schedule matches 131 of the 187 cohort symbols literally on October 4, 2024 and 178 on August 19, 2026. Matching GMRINFRA to GMRAIRPORT raises the opening count to 132 (55 unmatched, including issuers yet to list). ZOMATO entered futures on November 29, 2024 and later became ETERNAL. Neither issuer had a valid 12-month momentum score during its affected interval. Replaying both corrections reproduces every stored Trial 90 daily return. Tables retain the frozen schedule for cross-trial comparison. See NSE circulars \href{https://nsearchives.nseindia.com/content/circulars/FAOP65454.pdf}{FAOP/65454} (December 6, 2024, effective December 11), \href{https://nsearchives.nseindia.com/content/circulars/FAOP65064.pdf}{FAOP/65064} (November 13, 2024, effective November 29) and \href{https://nsearchives.nseindia.com/content/circulars/CMPT67472.pdf}{CMPT/67472} (April 7, 2025). The \href{https://nsearchives.nseindia.com/content/circulars/CML67420.pdf}{April 3 listing circular} confirms April 9, 2025 as the effective date for ETERNAL. Rather than trading historical futures contract bars directly, all backtests simulate returns from continuous underlying cash-equity OHLC bars while applying F\&O-versus-cash statutory fee and SLB borrow schedules conditioned on dated symbol matches. Tradable size and cash-borrow availability are unobserved.
+
+Because this cohort reflects 2024--2026 survivors tracked back for feature warm-up, all simulated returns carry survivorship selection; early folds also average roughly 177 stocks because of 2024--2025 listings. On the 461 portfolio days, 175--187 names have eligible scores and complete labels (daily mean 180.3). Daily portfolio Sharpe uses mean net long--short return divided by sample standard deviation, with zero additional cash yield or funding spread. Annualized arithmetic return (ARR) is 252 times the daily mean. Sharpe ratios scale by $\sqrt{252}$ for daily returns and $\sqrt{1{,}575}$ for hourly bars ($252 \times 6.25$ trading hours). Inference relies on Newey-West \citep{newey1987simple} Heteroskedasticity and Autocorrelation Consistent (HAC) standard errors at weekly ($L=5$) and monthly ($L=21$) lags.
+
+I checked the vendor bars against the \href{https://www.nseindia.com/all-reports}{NSE full cash BhavCopy} for all 464 panel dates from October 3, 2024 through August 21, 2026, including the endpoints needed to price the final position. Matching literal ticker, EQ series and date identified 86,174 of 86,289 stock-days. Median absolute level differences were 13.97 bps at the open and 5.03 bps at the close. Historical adjustments can affect levels, but a common daily scale cancels from the close/open ratio: the absolute intraday return difference exceeded 10 bps on 56,850 matched observations. I use these matched prices to test sensitivity to the opening-price source.
+\subsection{Trading Costs and Stock Borrowing}
+Indian equities face sharply asymmetric transaction charges across derivatives and physical cash delivery (Table~\ref{tab:nse_cost_schedule}). Single-stock futures embed carry in contract basis with zero explicit short borrow fee, whereas non-F\&O cash shorts incur Securities Lending and Borrowing (SLB) carry ($\sim 35$ bps/month, or 1.67 bps/trading day) and pay cash delivery STT ($0.10$\% per leg). Under the Finance (No.\ 2) Act, 2024 through March 31, 2026, the modeled tax and fee subtotal on futures is 3.27 bps round-trip (STT 2.00 sell, Stamp Duty 0.20 buy, Exchange 0.35, SEBI 0.02 [0.0001\% per leg], and 18\% GST 0.70 bps); from April 1, 2026 onward, the Finance Act, 2026 raised futures sell-side STT to $0.05$\% (5.00 bps), lifting this subtotal to 6.27 bps and total modeled futures round-trip cost (adding 1.70 bps monthly roll drag and 3.54 bps institutional DMA brokerage plus half-spread allowance) from \textbf{8.51 bps} to \textbf{11.51 bps} across the final 97 open-to-open execution days (96 close-decision days). Cash delivery incurs a 23.10 bps modeled tax and fee subtotal and 27.51 bps modeled round-trip cost, plus explicit daily SLB carry applied to short non-F\&O cash weights (averaging 3.96\% of NAV across 461 OOS days, subtracting 0.17\% per year). Tax rates follow the \href{https://www.nseindia.com/static/invest/first-time-investor-sebi-turnover-fees-stt-other-levies}{NSE levy schedule} (updated April 17, 2026). Exchange, taxable brokerage, spread, roll and borrow amounts are modeling inputs. For a standalone intraday strategy entering at 9:15 AM open and liquidating 100\% at 3:30 PM close without overnight roll or SLB borrow, futures intraday round-trip costs are 6.81/9.81 bps (pre/post-April 2026) and cash intraday costs are 8.81 bps (including 2.50 bps sell-side STT). The 1.70 bps roll allowance is allocated in proportion to futures turnover. It approximates contract rolling without observing expiry-specific positions or spreads. The fixed GST allowances assume a taxable fee base; actual brokerage invoices would be needed to separate taxable fees from spread costs.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Audited Transaction Cost Schedule (National Stock Exchange of India).}}
+\label{tab:nse_cost_schedule}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{4cm}P{2.4cm}P{2.4cm}P{2.4cm}P{7cm}}
+\toprule
+\textbf{Cost Component} & \textbf{Futures Pre-Apr.\ 2026 (bps)} & \textbf{Futures Apr.\ 2026+ (bps)} & \textbf{Cash Delivery (bps)} & \textbf{Statutory / Modeled Basis} \\
+\midrule
+Securities Transaction Tax (STT) & 2.00 & 5.00 & 20.00 & Finance (No.\ 2) Act, 2024 (0.02\% sell); Finance Act, 2026 (0.05\% sell); Cash 0.10\%/leg \\
+Stamp Duty & 0.20 & 0.20 & 1.50 & Indian Stamp Act, 1899 (Futures: 0.002\% buy; Cash: 0.015\% buy) \\
+Exchange Turnover Charges & 0.35 & 0.35 & 0.70 & Fixed round-trip exchange-charge allowances \\
+SEBI Regulatory Turnover Fee & 0.02 & 0.02 & 0.02 & SEBI (Payment of Fees) Regulations (0.0001\% per leg; 0.02 bps RT) \\
+Goods and Services Tax (GST) & 0.70 & 0.70 & 0.88 & Modeled GST at 18\% of assumed taxable charges \\
+\midrule
+\textit{Modeled tax and fee subtotal} & \textit{3.27} & \textit{6.27} & \textit{23.10} & \textit{Includes exchange and GST allowances} \\
+Contract Roll Drag (Amortized) & 1.70 & 1.70 & 0.00 & Monthly front-to-next contract expiration roll spread (0 for standalone intraday) \\
+Modeled Brokerage \& Spread Proxy & 3.54 & 3.54 & 4.41 & Institutional DMA brokerage commission + half-spread allowance \\
+\midrule
+\textbf{Modeled Round-Trip Cost} & \textbf{8.51} & \textbf{11.51} & \textbf{27.51} & \textbf{PIT cash/F\&O round-trip cost (standalone intraday: 6.81 / 9.81 F\&O, 8.81 Cash)} \\
+\textbf{Single-Leg Allocation Cost} & \textbf{4.255} & \textbf{5.755} & \textbf{13.755} & \textbf{Per-leg cost applied to single-sided weight changes} \\
+\midrule
+PIT Eligible Breadth \& SLB Borrow & 131 $\to$ 178 literal matches & 97 O2O / 96 C2C days & 56 $\to$ 9 unmatched (literal) & Daily NSE F\&O BhavCopy; Cash SLB carry 35 bps/mo (0.17\%/yr on avg.\ 3.96\% short book) \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} Daily F\&O versus cash classification is resolved point-in-time across all 461 OOS execution dates from official NSE \texttt{BhavCopy\_NSE\_FO} archives (zero missing dates). Under the corrected PIT+2026 STT+SLB schedule, cash equity trades account for 9.29\% of O2O turnover (9.36\% C2C), raising the effective blended portfolio cost (including SLB carry) to \textbf{11.04 bps} RT-equivalent. Directional buy/sell accounting gives the same next-open net Sharpe to four decimal places.
+\end{minipage}
+\end{table}
+
+\subsection{187-Series Defect Audit and Walk-Forward Calendars}
+Auditing all 187 series across 132,473 raw rows and 982 union timestamps uncovered three active pipeline defects plus zero duplicate keys (Table~\ref{tab:defect_audit}). Crucially, one equity (\texttt{IREDA.NS}) stored 685 bars at midnight IST (\texttt{18:30 UTC}), shifting it onto 136 phantom Sunday dates and misaligning Mon--Thu cross-sections against the other 186 stocks. Elsewhere, an ingestion outage on February 2, 2026 left 125 feeds missing and 58 flat zero-volume bars, while three large corporate-action cliffs required adjustment or causal stitching.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Full 187-Series Data Hygiene Audit Summary (May 2023 -- September 2026).}}
+\label{tab:defect_audit}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{3.1cm}P{3cm}P{6.1cm}P{6cm}}
+\toprule
+\textbf{Audit Dimension} & \textbf{Observed Scope} & \textbf{Root Cause in Raw Data} & \textbf{Remediation Applied (Corrected Run)} \\
+\midrule
+UTC Timestamp Offset & 1 / 187 stocks & \texttt{IREDA.NS} (685 rows) stamped \texttt{18:30 UTC}; created 136 phantom Sundays, 0 Fridays, 26 single-stock NSE holidays & Realigned all 187 series to \texttt{Asia/Kolkata}; eliminated phantom Sunday timestamps \\
+Duplicate Keys & 0 rows & Checked \texttt{(symbol, timestamp)} raw and post-IST date normalization & Confirmed clean; no duplicate removal required \\
+Zero-Volume Outages & 70 rows / 8 dates & 58 flat bars on \texttt{2026-02-02} outage (125 missing feeds); 6 on Budget Sat.\ \texttt{2025-02-01}; 6 isolated flat bars & Restricted to regular Mon--Fri full-breadth sessions ($\ge 100$ volume-active equities) \\
+Corporate Actions & 1,080 NSE events (74 non-div.) & Simultaneous two-for-one split + 4:1 bonus on \texttt{BAJFINANCE.NS} (\texttt{2025-06-16}, 10:1 total vs.\ \texttt{Stock Splits}=2.0 leaving $5\times$ bonus cliff, $-79.9$\%); \texttt{SIEMENS.NS} \& \texttt{VEDL.NS} demergers & Pre-ex $5\times$ residual bonus divisor on \texttt{BAJFINANCE.NS}; causal zero-return demerger stitching; two minor spin-offs ($< 8$\%) disclosed untouched \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+Removing phantom Sundays, warmup-only rows, and outages isolates 723 regular Mon--Fri NSE sessions. Slicing strictly on active trading days with 252-day training and 21-day test windows produces 22 exact folds covering 461 joint out-of-sample portfolio days (462 active test days total). By contrast, earlier nominal slicing in the original run (Trial 83) stepped over the uncleaned 982-date array, compressing active training windows to $\approx 201$ days and truncating test folds to 16--18 active market days (502 test days in Folds 1--30; 571 in Folds 1--34; 26 of 30 positive Rank IC folds), while momentum warmup limited joint execution to Folds 7--34 (28 folds, 458 active days, 26 of 28 positive residual folds); complete schedules for the corrected run appear in Appendix~\ref{app:folds}.
+
+\section{Earlier Explorations Across the 93-Trial Ledger}
+
+Each experimental iteration across the project's cumulative trial ledger is indexed chronologically as Trial $n$ ($n = 1, \dots, 93$), recording every model architecture, data pipeline, and execution parameter set tested. To account honestly for the cumulative search denominator ($N = 93$), Table~\ref{tab:earlier_failures} condenses all earlier disqualified strategies across Trials 1--82. Although deep learning architectures such as 2D CNNs have been widely surveyed for financial time series \citep{sezer2020financial}, applying spatial convolutions to unordered tabular arrays produced results sensitive to column order in the project's permutation test, while 1D TCN and 5-hour intraday reversal models lost their gross signal to turnover costs. A replicated continuous Graph Neural SDE \citep{dgnsde2026delay} collapsed once discrete fold averaging was replaced by continuous compounding on all 187 stocks, and a distilled Reinforcement Learning policy produced rapid jump churn in execution.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Summary of Disqualified Strategy Families Across Cumulative Ledger Trials 1--82.}}
+\label{tab:earlier_failures}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{3.6cm}P{3cm}P{4.3cm}P{6.7cm}}
+\toprule
+\textbf{Candidate / Strategy Family} & \textbf{Flaw Mechanism} & \textbf{Key Headline Performance Metric} & \textbf{Specific Failure \& Governance Disposition} \\
+\midrule
+2D CNN (15 tabular features) & Architectural mismatch & $+5.14$ IS Gross SR; 134.1\% perm.\ loss & Disqualified: spatial filters memorize arbitrary feature column adjacency rather than market structure \\
+1D Causal TCN (5h / 20h) & Turnover \& redundancy & $+1.58$ Gross $\to$ $-5.29$ (5h) / $-2.70$ (20h) Net SR & Disqualified: 30,744\% ann.\ turnover at 5h; zero orthogonal IC on daily 21d horizon ($-0.0066, p=0.57$; 20h residual IC $+0.0095, t=2.12$) \\
+5h Intraday Reversal & Hourly turnover & $+0.0216$ rank IC, $-30.23$ net Sharpe at 17.5 bps & Mean hourly turnover 67.8\%. Break-even friction was 0.94 bps. A one-hour delay reduced the signal IC by 61.5\%. \\
+DGNSDE Consensus \citep{dgnsde2026delay} & Evaluation distortion & $+2.01$ arith.\ $\to$ $-0.23$ cont.\ Net SR & Disqualified: fold averaging \& 50-stock selection masked $-22.7$\% continuous sector-rotation loss \\
+RL Policy Distillation (\texttt{TATASTEEL.NS}) & Execution churning & $-33.95$\% DD (392 trades / 574 bars) & Disqualified: 8.9\% variance compression \& 0.74 bar jumps drove 68.3\% hourly flip rate; slew clamp cut jumps 75\% without recovery \\
+GBDT LambdaRank (Trial 81) & Rebalancing frequency & $+0.0329$ rank IC across 30 folds & At the original modeled costs, net Sharpe was $+0.6717$ with discrete monthly rebalancing and $-0.5329$ with daily rebalancing (630 test sessions). \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{Signal Architecture and Portfolio Construction Methodology}
+
+To enable exact reproduction of the empirical findings, this section details the feature engineering pipeline, mutually exclusive industry demeaning, LightGBM tree hyperparameters, residual orthogonalization, portfolio weighting, and execution return accounting.
+
+\subsection{Feature Engineering and Preprocessing}
+For each equity $i$ on date $t$, features are constructed causally from daily OHLCV bars (using continuity-adjusted prices after corporate-action ex-dates). Out of an 84-column pipeline schema (whose 45 exogenous macro, options, and index placeholders are unpopulated or constant on the daily single-equity panel and therefore ignored by LightGBM splits), the ranker consumes \textbf{36 distinct active OHLCV-derived features} (39 active numeric columns including 3 backward-compatibility aliases), organized into five groups:
+\begin{enumerate}[leftmargin=*, itemsep=0.15em, topsep=0.15em]
+  \item \textbf{Price Levels and Return Lags (7 features):} Daily log return $r_{i,t} = \ln(C_{i,t}/C_{i,t-1})$, five lagged closing prices $C_{i,t-1}, \dots, C_{i,t-5}$, and 4-bar cumulative return (\texttt{symbol\_return\_4h}).
+  \item \textbf{Rolling Price Trend and Dispersion (4 features):} 7-day and 14-day rolling moving averages and rolling standard deviations of closing prices.
+  \item \textbf{Volatility Estimators and Shocks (7 features):} 5-day and 20-day rolling realized log-return volatility ($\sigma_k \sqrt{k}$, stored under schema names \texttt{realized\_vol\_5h} and \texttt{realized\_vol\_20h}), their ratio $\text{RV}_5/\text{RV}_{20}$, Garman-Klass range volatility, 14-day mean true range divided by the current close, and 20-day z-scores of five-day realized volatility and normalized ATR (z-scores clipped to $[-5, 5]$).
+  \item \textbf{Technical Oscillators (4 features):} 14-day simple-moving-average Relative Strength Index (RSI, computed from arithmetic 14-day rolling means of daily gains and losses rather than Wilder exponential smoothing) and MACD (12/26 EMA line, 9-day signal line, and histogram).
+  \item \textbf{Liquidity, VWAP, and Flow Proxies (14 features):} Running session VWAP, percentage VWAP distance $(C_{i,t} - \text{VWAP}_{i,t})/\text{VWAP}_{i,t}$, 20-day VWAP distance z-score, VWAP above/cross-up/cross-down flags, 20-day volume z-score, 5-to-20 mean volume ratio, 20-day rolling mean of Amihud illiquidity $|r_{i,t}|/(V_{i,t} \cdot C_{i,t})$ and its 20-day z-score, 5-day Volume-Price Trend difference, a causal 60-day relative rupee-turnover ratio $(V_{i,t} \cdot C_{i,t}) / \overline{(V \cdot C)}_{i,t-59:t}$ (which requires no shares-outstanding series and introduces zero static lookahead), and a daily close-location value weighted by $\log(1+V_{i,t})$ and its 240-bar rolling z-score. Because intraday VWAP is absent on daily aggregated OHLCV bars, \texttt{session\_vwap} defaults to the daily typical price $(H_{i,t} + L_{i,t} + C_{i,t})/3$, making both \texttt{vwap\_distance} and \texttt{vfp\_raw} direct measures of where $C_{i,t}$ closes inside day $t$'s high-low trading range.
+\end{enumerate}
+Missing warm-up values within each fold are imputed strictly using the training-fold median of each feature column.
+
+\subsection{Mutually Exclusive Industry Demeaning}
+Rather than overlapping thematic indices, every equity in the 187-stock universe is assigned to exactly one of \textbf{18 mutually exclusive NSE Macro-Economic Industry classifications} recorded in the 2026 eligibility audit: Financial Services (42 stocks), Capital Goods (21), Healthcare (16), Fast Moving Consumer Goods (14), Automobile and Auto Components (13), Information Technology (11), Consumer Services (10), Metals \& Mining (10), Oil Gas \& Consumable Fuels (9), Power (8), Consumer Durables (7), Realty (6), Chemicals (6), Services (4), Construction Materials (4), Telecommunication (3), Construction (2), and Textiles (1). All 187 symbols map cleanly without fallback; the single-stock industry (Textiles) receives a zero demeaned target and a neutral rank percentile ($0.50$) during portfolio construction so it never enters long or short books.
+
+Let $S(i)$ denote equity $i$'s industry and $|S(i)_t|$ the active count in that industry on date $t$. To insulate tree splits from macro sector rotations and isolate intra-industry relative value, the next-day close-to-close return target $y_{i,t} = (C_{i,t+1} - C_{i,t})/C_{i,t}$ is demeaned within each industry-date slice:
+\begin{equation}
+\label{eq:sector_demean}
+\tilde{y}_{i,t} = y_{i,t} - \frac{1}{|S(i)_t|} \sum_{j \in S(i)_t} y_{j,t}
+\end{equation}
+so that $\sum_{i \in k_t} \tilde{y}_{i,t} = 0$ for each active industry group $k_t$.
+
+\subsection{LightGBM LambdaRankIC Objective and Hyperparameters}
+The cross-sectional ranker is implemented in LightGBM \citep{ke2017lightgbm} with a custom LambdaRankIC pairwise surrogate objective \citep{burges2010lambdamart}. For each pair of equities $(i, j)$ on date $t$ with $\tilde{y}_{i,t} > \tilde{y}_{j,t}$, the training weight equals the absolute change in Spearman correlation from swapping their ranks when both rankings are untied:
+\begin{equation}
+|\Delta \text{RankIC}_{ij}| = \frac{12 \cdot |r(s_i) - r(s_j)| \cdot |r(\tilde{y}_i) - r(\tilde{y}_j)|}{N_t (N_t^2 - 1)}
+\end{equation}
+where $r(\cdot) \in \{1, \dots, N_t\}$ denotes ordinal ranks. During training, the sorting routine assigns distinct positions to ties and skips pairs with equal targets. Reported ICs use average ranks for ties. At each boosting step the implementation holds the rank weights fixed when differentiating the pairwise logistic loss:
+\begin{equation}
+\mathcal{C}_{ij} = \log\left(1 + e^{-\sigma (s_i - s_j)}\right) \cdot |\Delta \text{RankIC}_{ij}|
+\end{equation}
+with $\sigma = 1.0$, logistic arguments clipped to $[-30,30]$ for derivatives, and a per-stock Hessian floor $h_{\min} = 10^{-4}$. I restrict tree complexity using the following hyperparameters: $K = 100$ boosting rounds, learning rate $\eta = 0.03$, maximum depth $D = 3$, number of leaves $L = 8$, minimum leaf samples $\text{min\_child\_samples} = 50$, feature subsampling $\text{feature\_fraction} = 0.70$, and deterministic fold seeds $42 + k$.
+
+\subsection{Orthogonal Residualization, ERC Synthesis, and Portfolio Weighting}
+On each out-of-sample date $t$ (requiring $\ge 20$ stocks with valid GBDT score $s_{i,t}$ and 12-month linear momentum $m_{i,t} = (C_{i,t-1}/C_{i,t-253}) - 1$), signals are combined in four explicit steps:
+\begin{enumerate}[leftmargin=*, itemsep=0.15em, topsep=0.15em]
+  \item \textbf{Cross-sectional OLS orthogonalization:} Regress $s_{i,t}$ on $m_{i,t}$ across all active equities on date $t$ to extract the momentum-orthogonal GBDT residual:
+  \begin{equation}
+  e_{i,t} = s_{i,t} - (\hat{\alpha}_t + \hat{\beta}_t m_{i,t})
+  \end{equation}
+  \item \textbf{Cross-sectional standardization:} Z-score both components across the eligible stocks on date $t$, using population standard deviations with a $10^{-12}$ numerical offset in each denominator:
+  \begin{equation}
+  z_{i,t}^{\text{mom}} = \frac{m_{i,t} - \bar{m}_t}{\text{SD}(m_t)}, \qquad z_{i,t}^{\text{res}} = \frac{e_{i,t} - \bar{e}_t}{\text{SD}(e_t)}
+  \end{equation}
+  \item \textbf{ERC composite score:} Combine via locked Equal Risk Contribution weights ($w_{\text{mom}} = 0.4658$, $w_{\text{res}} = 0.5342$, calibrated from factor volatilities 4.78\% and 4.17\% and correlation $-0.0086$):
+  \begin{equation}
+  S_{i,t}^{\text{ERC}} = 0.4658\, z_{i,t}^{\text{mom}} + 0.5342\, z_{i,t}^{\text{res}}
+  \end{equation}
+  \item \textbf{Within-industry hysteresis and dollar-neutral weighting:} Within each of the 18 industries, convert $S_{i,t}^{\text{ERC}}$ to a uniform percentile $p_{i,t} = (r_{i,t} - 1)/(|S(i)_t| - 1) \in [0, 1]$ (setting $p_{i,t} = 0.50$ for singletons). An equity enters the long book if $p_{i,t} \ge 0.88$ (top 12\%) and stays long while $p_{i,t} \ge 0.75$ (top 25\%); symmetrically, it enters short if $p_{i,t} \le 0.12$ and stays short while $p_{i,t} \le 0.25$. Across the 461 out-of-sample days, this buffer holds an average of \textbf{34.2 long positions} (range 27--41) and \textbf{34.2 short positions} (range 27--40) per day. Active names are equally weighted within each book to enforce strict dollar-neutrality and $1.0\times$ gross notional:
+  \begin{equation}
+  w_{i,t} = \begin{cases} +0.50 / N_{L,t} & i \in \text{Long}_t \\ -0.50 / N_{S,t} & i \in \text{Short}_t \\ 0 & \text{otherwise} \end{cases}, \qquad \sum_{i=1}^M w_{i,t} = 0, \quad \sum_{i=1}^M |w_{i,t}| = 1.00
+  \end{equation}
+\end{enumerate}
+
+\subsection{Mathematical Formulations of Execution Return Regimes}
+Trial 90 fits one model per walk-forward fold (252 training sessions, 21 test sessions). The last training label can use the first test session's close, so the first score in a fold assumes that close is already available for fitting and scoring. Each completed test session supplies a new daily feature row. The fitted model produces a new score for each eligible equity. For a given signal date $t$, the comparison uses the same portfolio weights across entry conventions. For example, the first portfolio signal is dated Friday, October 4, 2024. For a stock with bars on the next two retained sessions, the first gap runs from Friday's close to Monday's open (October 7), while the next-open return runs from Monday's open to Tuesday's open (October 8). The replay uses completed historical bars and records session dates. It does not record a live signal-publication time, perform a nightly model update, or refresh the ranking from a pre-open feed. The timing comparison therefore measures which price changes each entry convention includes.
+
+To measure how entry timing changes gross portfolio returns, I evaluate four full return streams plus the three atomic intraday/overnight legs across the 461 out-of-sample days:
+\begin{align}
+R_{t+1}^{\text{C2C}} &= \sum_{i=1}^M w_{i,t} \left(\frac{C_{i,t+1} - C_{i,t}}{C_{i,t}}\right) \quad \text{(Idealized contemporaneous close)}, \\
+R_{t+2}^{\text{O2O}} &= \sum_{i=1}^M w_{i,t} \left(\frac{O_{i,t+2} - O_{i,t+1}}{O_{i,t+1}}\right) \quad \text{(Simulated next-day open)}, \\
+R_{t+1}^{\text{O2C}} &= \sum_{i=1}^M w_{i,t} \left(\frac{C_{i,t+1} - O_{i,t+1}}{O_{i,t+1}}\right) \quad \text{(Intraday session leg)}, \\
+R_{t+2}^{\text{Lag}} &= \sum_{i=1}^M w_{i,t} \left(\frac{C_{i,t+2} - C_{i,t+1}}{C_{i,t+1}}\right) \quad \text{(One-day lagged close)}.
+\end{align}
+The close-to-close return decomposes into the \textbf{first overnight gap} ($C_t \to O_{t+1}$) plus the subsequent \textbf{intraday leg} ($O_{t+1} \to C_{t+1}$), whereas open-to-open combines the subsequent \textbf{intraday leg} ($O_{t+1} \to C_{t+1}$) plus the \textbf{second overnight gap} ($C_{t+1} \to O_{t+2}$). All return streams are simulated from continuous underlying cash-equity OHLC bars and paired with statutory F\&O-versus-cash transaction schedules conditioned on daily point-in-time NSE F\&O eligibility. For every inter-day regime, daily one-sided turnover is $\text{Turn}_t = \frac{1}{2}\sum_{i=1}^M |w_{i,t} - w_{i,t-1}|$. For an individual stock with observed bars and no corporate-action override, successive simple returns compound as $(1+r_1)(1+r_2)-1$. Portfolio attribution weights each stock's cross-product before aggregation. Under the audit-corrected schedule on execution date $\tau$ ($\tau = t$ for C2C; $\tau = t+1$ for next-open O2O), net portfolio return deducts single-leg transaction charges $c_{i,\tau} \in \{4.255, 5.755, 13.755\}$ bps alongside explicit daily Cash SLB borrow carry ($c_{\text{SLB}} = 35/21 \approx 1.6667$ bps/day) on short non-F\&O cash weights. The following expression indexes returns by signal date $t$ and uses decimal cost rates (one basis point equals $10^{-4}$):
+\begin{equation}
+R_{t}^{\text{net}} = R_{t}^{\text{gross}} - \sum_{i=1}^M |w_{i,t} - w_{i,t-1}| \cdot c_{i,\tau} - \sum_{\substack{w_{i,t} < 0 \\ i \notin \text{F\&O}_{\tau}}} |w_{i,t}| \cdot c_{\text{SLB}}
+\end{equation}
+A standalone daily-liquidated intraday strategy ($R_{t+1}^{\text{O2C}}$) instead turns over 100\% of its gross book in and out each session ($\text{Turn}_t = 100$\%, paying round-trip intraday charges on every active position with zero SLB borrow).
+
+\section{Empirical Results and Execution Decomposition}
+
+\subsection{Return Predictability by Horizon: Horizon Rank IC, Closing-Microstructure Diagnostic, and Trial 85}
+A critical question for any close-trained cross-sectional model is whether predictive information survives on the simulated open-to-open target rather than existing solely on the close-to-close label. Table~\ref{tab:atomic_legs} answers this directly on the SHA-256-pinned clean dataset (v1.5.3; 462 active GBDT test days and 461 joint portfolio days) by evaluating Trial 90 predictions across every horizon and decomposing ERC gross returns into their three atomic legs.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Horizon Rank IC and Atomic Gross Return Decomposition on the Corrected Run (Trial 90, 22 Folds / 461 Portfolio Days).}}
+\label{tab:atomic_legs}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{3.9cm}P{2.4cm}P{2.2cm}P{1.15cm}P{2.2cm}P{1.65cm}P{1.55cm}P{1.6cm}}
+\toprule
+\textbf{Target Horizon / Atomic Leg} & \textbf{Available after open?} & \textbf{Sec.-Dem.\ IC ($t_{\text{IC}}$)} & \textbf{Pos.\ Folds} & \textbf{Res.\ IC ($t_{\text{IC}}$)} & \textbf{Portf.\ Gross ARR} & \textbf{Ann.\ Vol} & \textbf{Portf.\ Gross SR} \\
+\midrule
+1. Overnight Gap 1 ($C_t \to O_{t+1}$) & No (prior to $O_{t+1}$) & $+0.0696$ ($+12.87$) & 21/22 & $+0.0724$ ($+13.49$) & $+12.45$\% & 1.59\% & $+7.81$ \\
+2. Intraday Leg ($O_{t+1} \to C_{t+1}$) & Yes & $+0.0147$ ($+3.36$) & 18/22 & $+0.0157$ ($+3.61$) & $+4.40$\% & 3.82\% & $+1.15$ \\
+3. Overnight Gap 2 ($C_{t+1} \to O_{t+2}$) & Yes (in O2O) & $+0.0106$ ($+2.28$) & 15/22 & $+0.0118$ ($+2.48$) & $+4.62$\% & 1.56\% & $+2.97$ \\
+\midrule
+\textbf{Total C2C ($C_t \to C_{t+1}$, Legs 1, 2)} & \textbf{No (full-book close)} & \textbf{$+0.0372$ ($+7.70$)} & \textbf{22/22} & \textbf{$+0.0394$ ($+8.15$)} & \textbf{$+16.73$\%} & \textbf{4.11\%} & \textbf{$+4.07$} \\
+\textbf{Total O2O ($O_{t+1} \to O_{t+2}$, Legs 2, 3)} & \textbf{Yes} & \textbf{$+0.0170$ ($+3.82$)} & \textbf{17/22} & \textbf{$+0.0183$ ($+4.10$)} & \textbf{$+8.94$\%} & \textbf{4.21\%} & \textbf{$+2.13$} \\
+Total Lag-1d Close ($C_{t+1} \to C_{t+2}$) & Yes (delayed) & $+0.0080$ ($+2.34$) & 17/22 & $+0.0074$ ($+2.05$) & $+5.90$\% & 4.11\% & $+1.44$ \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} Rank ICs report daily mean Spearman correlation across all 462 active test days ($L=5$ Newey-West HAC $t_{\text{IC}}$; evaluated identically across the 461 portfolio days, yielding C2C $t_{\text{IC}} = +7.69$ and O2O $t_{\text{IC}} = +3.84$; raw non-demeaned O2O IC is $+0.0127$, $t=+2.50$, 15/22 folds). All portfolio Gross ARR, Volatility, and Gross SR columns compute direct sample statistics from each atomic stream over the exact 461 portfolio days (Gap 2: $+4.62$\% / 1.56\% $= +2.97$; Intraday $+4.40$\% $+$ Gap 2 $+4.62$\% $+$ 0.055\% cross-product $-$ about 0.13 percentage points from differences in return-leg masks $= +8.94$\% Total O2O ARR).
+\end{minipage}
+\end{table}
+
+\textbf{Nearly three-quarters (74.4\%) of gross close-to-close return accrues during the first overnight gap ($C_t \to O_{t+1}$)}, where sector-demeaned Rank IC peaks at $+0.0696$ ($t_{\text{IC}} = +12.87$, 21/22 folds) and generates $+12.45$\% annualized gross return at just 1.59\% annualized volatility (Portfolio Gross SR $+7.81$). Waiting until the next morning's opening auction ($O_{t+1}$) forfeits that leg entirely.
+
+The ranking retains a positive association with simulated open-to-open returns. Sector-demeaned rank IC falls by more than half from $+0.0372$ to $+0.0170$ ($t_{\text{IC}} = +3.82$, $p = 1.5 \times 10^{-4}$, 17/22 positive folds; residual IC $+0.0183$, $t_{\text{IC}} = +4.10$). The corresponding portfolio earns $+8.94$\% Gross ARR (Portfolio Gross SR $+2.13$), with similar gross contributions from the higher-volatility intraday session ($O_{t+1} \to C_{t+1}$: $+4.40$\% ARR, vol 3.82\%, Gross SR $+1.15$, IC $+0.0147$) and the lower-volatility second overnight leg ($C_{t+1} \to O_{t+2}$: $+4.62$\% ARR, vol 1.56\%, Gross SR $+2.97$, IC $+0.0106$).
+
+A Portfolio Gross Sharpe of $+7.81$ (and Rank-IC $t_{\text{IC}} = +12.87$) on the first overnight leg points toward short-horizon closing microstructure effects akin to the disqualified 5-hour reversal model, because NSE closing prices reflect last-30-minute VWAP while the feature set embeds same-day close-vs-VWAP distance, high-low close location, and same-day range-volatility estimators. Because lagging VWAP, close-location flow (\texttt{vfp\_*}), and intraday/range-volatility features simultaneously in \textbf{Trial 94} (Appendix~\ref{app:changelog}) alters both feature families together, the ablation below measures their \emph{joint} microstructure contribution rather than attributing it solely to closing-price mean reversion.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Gap-1 Microstructure Diagnostic: Feature Importances and 1-Day Lag Ablation (Trial 90, 22 Folds).}}
+\label{tab:gap1_microstructure}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{5cm}P{2.6cm}P{2.6cm}P{2.6cm}P{2.6cm}P{2.8cm}}
+\toprule
+\multicolumn{6}{l}{\textbf{Panel A: Selected Top LightGBM Features by 22-Fold Gain Share \& Univariate Daily Rank IC (HAC $t$)}} \\
+\midrule
+\textbf{Feature Name} & \textbf{Gain Share} & \textbf{Split Share} & \textbf{Gap-1 IC ($C_t \to O_{t+1}$)} & \textbf{C2C IC ($C_t \to C_{t+1}$)} & \textbf{O2O IC ($O_{t+1} \to O_{t+2}$)} \\
+\midrule
+\texttt{vfp\_zscore} (Close Location Flow Z) & 8.9\% & 5.8\% & $-0.1225$ ($-21.66$) & $-0.0419$ ($-8.41$) & $-0.0091$ ($-1.95$) \\
+\texttt{vwap\_distance} ($(C - \text{TP})/\text{TP}$) & 8.3\% & 5.5\% & $-0.1068$ ($-17.92$) & $-0.0353$ ($-6.64$) & $-0.0126$ ($-2.42$) \\
+\texttt{vfp\_raw} (Close Location Value Flow) & 6.3\% & 4.7\% & $-0.1220$ ($-20.97$) & $-0.0405$ ($-7.93$) & $-0.0110$ ($-2.32$) \\
+\texttt{vwap\_distance\_z\_20} & 4.3\% & 3.8\% & $-0.0951$ ($-18.56$) & $-0.0383$ ($-7.92$) & $-0.0129$ ($-2.75$) \\
+\texttt{atr\_14} (14d Normalized ATR) & 3.8\% & 4.1\% & $+0.0744$ ($+11.64$) & $-0.0070$ ($-1.09$) & $-0.0074$ ($-1.19$) \\
+\texttt{garman\_klass\_vol} (Range Vol) & 3.7\% & 3.9\% & $+0.0742$ ($+11.81$) & $-0.0087$ ($-1.32$) & $-0.0083$ ($-1.29$) \\
+\texttt{amihud\_illiquidity} (20d Mean) & 2.8\% & 3.2\% & $+0.0469$ ($+9.15$) & $-0.0061$ ($-1.21$) & $-0.0060$ ($-1.20$) \\
+\midrule
+\multicolumn{6}{l}{\textbf{Panel B: Joint Effect of Lagging Same-Day VWAP, Close-Location Flow (\texttt{vfp\_*}), and Intraday-Vol Features by 1 Day}} \\
+\midrule
+\textbf{Pipeline Specification (SHA-256 Pinned v1.5.3)} & \textbf{Gap-1 IC ($t_{\text{IC}}$, Pos)} & \textbf{O2O IC ($t_{\text{IC}}$, Pos)} & \textbf{C2C Gross / Net SR} & \textbf{O2O Gross / Net SR} & \textbf{Daily Turn.\ / O2O ARR} \\
+\midrule
+Trial 90 Baseline (Legacy Fixed Costs) & $+0.0696$ ($+12.87$, 21/22) & $+0.0170$ ($+3.82$, 17/22) & $+4.07$ / $+1.66$ & $+2.13$ / $-0.23$ & 41.89\% / $-0.97$\% \\
+\textbf{Trial 90 Baseline (PIT+2026 STT+SLB)} & \textbf{$+0.0696$ ($+12.87$, 21/22)} & \textbf{$+0.0170$ ($+3.82$, 17/22)} & \textbf{$+4.07$ / $+1.24$} & \textbf{$+2.13$ / $-0.64$} & \textbf{41.89\% / $-2.70$\%} \\
+Trial 94: 1-Day Lagged Microstr.\ (Legacy Fixed) & $+0.0174$ ($+3.69$, 16/22) & $+0.0205$ ($+4.38$, 18/22) & $+2.59$ / $+0.57$ & $+2.18$ / $+0.16$ & 35.33\% / $+0.67$\% \\
+\textbf{Trial 94: 1-Day Lagged Microstr.\ (PIT+STT+SLB)} & \textbf{$+0.0174$ ($+3.69$, 16/22)} & \textbf{$+0.0205$ ($+4.38$, 18/22)} & \textbf{$+2.59$ / $+0.19$} & \textbf{$+2.18$ / $-0.21$} & \textbf{35.33\% / $-0.86$\%} \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} Panel A ranks features by cumulative gain across all 22 LightGBM folds ($N_{\text{folds}}=22$); univariate ICs use $L=5$ HAC $t$-statistics against sector-demeaned leg returns. Together the four close-location/VWAP-distance features carry 27.8\% of model gain and the two range-volatility estimators (\texttt{atr\_14}, \texttt{garman\_klass\_vol}) carry another 7.5\% (35.3\% combined). Panel B (logged as explanatory diagnostic \textbf{Trial 94}) lags \texttt{session\_vwap}, \texttt{vwap\_*}, \texttt{vfp\_*}, \texttt{realized\_vol\_*}, \texttt{vol\_*}, \texttt{garman\_klass\_vol}, and \texttt{atr\_*} together by 1 trading day on the unified SHA-256-pinned v1.5.3 panel (\texttt{data\_snapshot\_manifest\_v1.5.3.json}); because both feature families are lagged jointly, this diagnostic measures the response to the joint perturbation; separate feature effects remain unidentified. The fixed-cost sensitivity holds the terminal nine cash names and 2 bps futures STT constant and omits SLB carry.
+\end{minipage}
+\end{table}
+
+Lagging the closing-location and range-volatility groups together reduces first-gap rank IC from $+0.0696$ to $+0.0174$ and close-to-close net Sharpe from $+1.24$ to $+0.19$ (Table~\ref{tab:gap1_microstructure}). Open-to-open IC rises to $+0.0205$ and daily turnover falls to 35.33\%, but next-open net Sharpe remains negative ($-0.21$, SE approximately 0.74).
+
+I also examined the choice of training target in \textbf{Trial 85} (Appendix~\ref{app:changelog}). When I retrained LightGBM directly on a volatility-scaled 3-day causal open-to-open target ($O_{t+1} \to O_{t+4}$, with a 4-day purge), out-of-sample Rank IC was close to zero ($-0.0027, t = -0.46$ for LambdaRank; $+0.0015, t = +0.27$ for MSE), significantly underperforming the close-trained baseline evaluated on that exact same 3-day O2O target ($+0.0149, t = +3.53$; paired $\Delta \text{IC} = -0.0176, p = 0.007$). Stripping out the high-SNR overnight gap ($t = +12.87$) and stretching the label across three intraday sessions substantially lowers the training signal-to-noise ratio; a plausible explanation---though not directly tested here---is that shallow 8-leaf trees fit multi-day noise rather than capturing the weaker residual continuation.
+
+\subsection{Execution Timing and Portfolio Comparisons}
+During the sample, the NSE cash market offered post-close matching at the published closing price from 15:40 to 16:00 IST (\href{https://nsearchives.nseindia.com/content/circulars/CMTR65729.pdf}{NSE/CMTR/65729, December 23, 2024}). An order could therefore match at the close after the signal was known. The close-entry simulation assumes every target position fills at its underlying closing price. Cash-bar data cannot establish available matching volume, partial fills, or the prices obtained on futures orders.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig1_execution_regime_summary.pdf}
+\caption{\textbf{Net Sharpe ratio by execution timing and opening-spread regime across 461 OOS days on 187 NSE equities.} Navy circles show the corrected run (Trial 90) under audit-corrected PIT F\&O + Finance Act 2026 STT + SEBI + SLB costs with $\pm 1\text{ SE}$ ($\approx 0.74$) bars; crimson/amber markers at $x=5$ denote standalone daily-liquidated intraday O2C (100\% daily round-trip turnover: $-3.87$ PIT full, $-0.50$ at a flat cash-STT rate of 2.50 bps); green dots show the five peer retrained runs (Trials 88--89, 91--93); purple diamonds contrast the original uncleaned run (Trial 83, $+0.37$ O2O under PIT+STT+SLB). Dashed crimson ($\text{SR}^*=2.46$) and dotted dark-red ($\approx 3.68$) lines mark $N=82$ PCA DSR$=0.50$ and $\text{DSR}\ge 0.95$ hurdles.}
+\label{fig:execution_regime_summary}
+\end{figure}
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Component Ablation on the Corrected Run under Audit-Corrected PIT+2026 STT+SLB Costs (461 Out-of-Sample Days).}}
+\label{tab:chassis_ablation}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{3.8cm}P{2.2cm}P{1.6cm}P{1.6cm}P{1.7cm}P{1.7cm}P{1.6cm}P{2.7cm}}
+\toprule
+\textbf{Portfolio Variant (12\%/25\% unless noted)} & \textbf{C2C Gross / Net SR} & \textbf{O2O Gross SR} & \textbf{O2O Net SR} & \textbf{C2C Net ARR} & \textbf{O2O Net ARR} & \textbf{Daily Turn.} & \textbf{C2C / O2O Max DD} \\
+\midrule
+1. Base Book (12M Mom., buffered)* & $+0.87$ / $+0.66$ & $+0.95$ & $+0.76$ & $+2.87$\% & $+3.53$\% & 2.91\% & $-6.20$\% / $-5.85$\% \\
+2. Tilt Book (GBDT Res., buffered) & $+3.64$ / $-0.59$ & $+1.38$ & $-2.80$ & $-2.30$\% & $-11.15$\% & 59.50\% & $-12.12$\% / $-21.60$\% \\
+3. Unbuffered Daily ERC (12\%/12\%) & $+4.25$ / $+0.55$ & $+2.16$ & $-1.38$ & $+2.38$\% & $-6.24$\% & 57.56\% & $-6.13$\% / $-15.44$\% \\
+\midrule
+\textbf{4. Corrected Run (ERC + 12\%/25\%)} & \textbf{$+4.07$ / $+1.24$} & \textbf{$+2.13$} & \textbf{$-0.64$} & \textbf{$+5.07$\%} & \textbf{$-2.70$\%} & \textbf{41.89\%} & \textbf{$-6.09$\% / $-10.10$\%} \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} All rows evaluate audited 187-equity trajectories over 461 OOS days under point-in-time NSE F\&O eligibility, Finance Act 2026 STT ($2.00\to 5.00$ bps), SEBI $0.02$ bps RT, and $35$ bps/mo cash SLB borrow carry ($11.04$ bps effective RT-equivalent in Row 4). *The buffered momentum bands were selected on overlapping dates. Its next-open DSR is 0.8467 for one test and 0.0108 for $N=82$.
+\end{minipage}
+\end{table}
+
+Table~\ref{tab:chassis_ablation} compares buffered momentum with the combined portfolio after the fact. The combined portfolio had a higher next-open gross Sharpe ratio (2.13 versus 0.95) and higher daily one-sided turnover (41.89\% versus 2.91\%). Its net Sharpe ratio was $-0.64$, compared with $+0.76$ for momentum alone. The momentum estimate has a standard error of 0.74 and falls below the 0.95 DSR threshold even before adjustment for multiple testing. 
+
+A second, post-review benchmark ranks stocks within industry on the negative standardized close-location flow feature (\texttt{vfp\_zscore}) alone. I chose the reversal sign after observing Table~\ref{tab:gap1_microstructure}, assigned missing feature values a neutral score of zero before ranking, and reused the same eligible stocks, dates, 12\%/25\% buffers and cost model. This rule produced 71.68\% daily turnover, a next-open gross Sharpe of $+0.89$, and a net Sharpe of $-4.50$. The combined portfolio exceeded its next-open net Sharpe by 3.85 points (paired 95\% block-bootstrap interval $[1.94,5.93]$). This comparison tests one simple rule on the same sample.
+
+At next-open entry, annualized gross return of 8.94\% falls short of the modeled 11.65\% annual drag, including 0.17\% for borrowing. A paired circular block bootstrap (10,000 resamples of 10-session blocks) gives a close-to-close minus open-to-open net Sharpe difference of 1.8831 (95\% CI $[1.2830, 2.5583]$). The interval for the next-open Sharpe itself spans zero ($[-2.5453,+1.2252]$). Table~\ref{tab:execution_timing} distinguishes the intraday component of the held portfolio (Row 3a) from daily liquidation and re-entry, which earns a net Sharpe of $-3.8748$ at instrument-specific intraday costs (Row 3b).
+
+As a price-source sensitivity, I kept the frozen scores, weights, costs and continuity-adjusted close path, and replaced the vendor open/close ratio at each matched endpoint with the NSE ratio. I retained the original zero and missing return treatment and used vendor returns for unmatched endpoint pairs. Next-open net Sharpe was $-0.73$ and the paired timing difference was 1.97 (95\% interval $[1.39,2.64]$). Historical futures fills and full-book closing liquidity remain unobserved.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Execution Timing, Opening-Spread, and Standalone Intraday Decomposition (Trial 90, 461 Days).}}
+\label{tab:execution_timing}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{4.4cm}P{2.15cm}P{1.45cm}P{1.45cm}P{1.65cm}P{1.65cm}P{1.6cm}P{4.9cm}}
+\toprule
+\textbf{Execution Regime (Audit-Corrected PIT+2026 STT+SLB)} & \textbf{Daily Turn.\ / Surcharge} & \textbf{Gross SR} & \textbf{Net SR} & \textbf{Gross ARR} & \textbf{Net ARR} & \textbf{Max DD} & \textbf{Annual Drag \& Operational Interpretation} \\
+\midrule
+1. Contemporaneous Close ($C_t \to C_{t+1}$, PIT+SLB) & 41.89\% / +0.0 bps & $+4.0689$ & \textbf{$+1.2385$} & $+16.73$\% & $+5.07$\% & $-6.09$\% & 11.66\% --- Idealized close fill \\
+\midrule
+\textbf{2. Next-Day Open ($O_{t+1} \to O_{t+2}$, PIT+SLB)} & \textbf{41.89\% / +0.0 bps} & \textbf{$+2.1257$} & \textbf{$-0.6446$} & \textbf{$+8.94$\%} & \textbf{$-2.70$\%} & \textbf{$-10.10$\%} & \textbf{11.65\% --- Simulated next-open baseline ($\text{SE}=0.7417$)} \\
+2a. Open-to-Open ($+2$ bps open spread) & 41.89\% / $+2.0$ bps & $+2.1257$ & $-1.1479$ & $+8.94$\% & $-4.82$\% & $-13.02$\% & 13.76\% --- Mild open-auction spread stress \\
+2b. Open-to-Open ($+3$ bps open spread) & 41.89\% / $+3.0$ bps & $+2.1257$ & $-1.3997$ & $+8.94$\% & $-5.87$\% & $-14.45$\% & 14.81\% --- Moderate open-auction spread stress \\
+2c. Open-to-Open ($+5$ bps open spread) & 41.89\% / $+5.0$ bps & $+2.1257$ & $-1.9033$ & $+8.94$\% & $-7.98$\% & $-17.27$\% & 16.93\% --- Severe open-auction liquidity stress \\
+\midrule
+3a. Intraday component (decomposition only) & 41.89\% / +0.0 bps & $+1.1524$ & $-1.8993$ & $+4.40$\% & $-7.24$\% & $-15.44$\% & 11.65\% --- Return slice sharing overnight book fees only \\
+\textbf{3b. Standalone Intraday O2C (PIT 7.63 bps RT)} & \textbf{100.0\% / +0.0 bps} & \textbf{$+1.1524$} & \textbf{$-3.8748$} & \textbf{$+4.40$\%} & \textbf{$-14.83$\%} & \textbf{$-25.95$\%} & \textbf{19.23\% --- True daily open enter / close liquidate (0 SLB)} \\
+3c. Standalone Intraday O2C (flat 2.50 bps) & 100.0\% / STT-only & $+1.1524$ & $-0.4960$ & $+4.40$\% & $-1.90$\% & $-7.56$\% & 6.30\% --- Uniform cash-STT sensitivity \\
+4. One-Day Lagged Close ($C_{t+1} \to C_{t+2}$, PIT+SLB) & 41.89\% / +0.0 bps & $+1.4355$ & $-1.4016$ & $+5.90$\% & $-5.75$\% & $-11.97$\% & 11.65\% --- Full one-session execution delay \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} PIT+2026 STT+SLB includes 9.29\% O2O (9.36\% C2C) cash equity turnover weighted by daily BhavCopy F\&O eligibility, 5.00 bps futures sell STT from April 1, 2026 (97 O2O / 96 C2C days), 0.02 bps SEBI RT fee, and 35 bps/mo SLB carry on simulated short non-F\&O weights (0.17\% ARR; zero SLB for standalone O2C Rows 3b/3c).
+\end{minipage}
+\end{table}
+
+\subsection{Frictional Stress and the Break-Even Viability Frontier}
+To estimate the break-even trading cost for next-open entry, Table~\ref{tab:breakeven_stress} scales trading friction at $0.5\times$, $1.0\times$, and $2.0\times$ while holding the 0.17\% annualized SLB borrow carry fixed. At 41.89\% daily one-sided turnover across 252 trading days, annual one-sided turnover is 10,556\% ($105.56\times$). Each unit of one-sided turnover incurs the effective PIT blended round-trip trading charge ($10.88$ bps, or $11.04$ bps inclusive of SLB carry), for an annual total drag of 11.65\% O2O (11.66\% C2C). Net of SLB borrow carry, the break-even round-trip trading cost ($c_{\text{BE}}^{\text{RT}}$) driving Net ARR to zero is:
+\begin{equation}
+\label{eq:breakeven}
+c_{\text{BE}}^{\text{RT}} = \frac{\text{Gross ARR} - \text{SLB Carry}}{\text{Annual One-Sided Turnover}}
+\end{equation}
+For idealized close-to-close fills ($+16.73$\% Gross ARR), $c_{\text{BE}}^{\text{RT}} = 15.69$ bps, clearing the 10.88 bps trading charge. Under next-day open execution ($+8.94$\% Gross ARR), $c_{\text{BE}}^{\text{RT}}$ drops to \textbf{8.32 bps}---below both the audit-corrected 10.88 bps trading cost (11.04 bps incl.\ SLB) and even pre-April 2026 futures charges (8.51 bps). Halving all trading charges to $0.5\times$ (5.44 bps RT trading $+$ 0.17\% SLB) would yield $+0.72$ Net Sharpe. This sensitivity scales taxes as well as discretionary charges, so it does not describe an available execution tariff.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Net Sharpe Ratio and ARR under Frictional Stress ($0.5\times$, $1.0\times$, and $2.0\times$ Baseline Trading Costs + SLB Carry).}}
+\label{tab:breakeven_stress}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{3.8cm}P{1.7cm}P{2.1cm}P{2.1cm}P{2.6cm}P{2.6cm}P{2.6cm}}
+\toprule
+\textbf{Execution Regime} & \textbf{Gross ARR} & \textbf{Annual 1-Sided Turn.} & \textbf{Breakeven RT Cost} & \textbf{Net SR at 0.5x Cost} & \textbf{Net SR at 1.0x Cost} & \textbf{Net SR at 2.0x Cost} \\
+\midrule
+Contemporaneous Close ($C_t \to C_{t+1}$) & $+16.73$\% & 10,556\% & 15.69 bps & $+2.64$ ($+10.82$\% ARR) & \textbf{$+1.24$ ($+5.07$\% ARR)} & $-1.57$ ($-6.41$\% ARR) \\
+Next-Day Open ($O_{t+1} \to O_{t+2}$) & $+8.94$\% & 10,556\% & \textbf{8.32 bps} & $+0.72$ ($+3.04$\% ARR) & \textbf{$-0.64$ ($-2.70$\% ARR)} & $-3.38$ ($-14.19$\% ARR) \\
+One-Day Lag Close ($C_{t+1} \to C_{t+2}$) & $+5.90$\% & 10,556\% & 5.43 bps & $-0.0021$ ($-0.01$\% ARR) & \textbf{$-1.40$ ($-5.75$\% ARR)} & $-4.20$ ($-17.23$\% ARR) \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} Evaluated on Trial 90 over 461 OOS days (41.89\%/day one-sided turnover; $105.56\times$/yr). At $1.0\times$ PIT+2026 STT+SLB costs, realized blended trading cost is 10.88 bps RT (11.48\%/yr) plus 0.17\% SLB borrow carry ($=11.65$\% O2O total drag, 11.04 bps RT-equivalent). Break-even column solves Eq.~\eqref{eq:breakeven} net of fixed 0.17\% SLB carry; stressed columns scale trading fees ($0.5\times, 2.0\times$) while holding SLB carry constant.
+\end{minipage}
+\end{table}
+
+\subsection{Cumulative Out-of-Sample Wealth Trajectories}
+Over 461 sessions, net cumulative returns were $+9.56$\% with idealized close fills and $-4.98$\% with next-open fills (Figure~\ref{fig:walkforward_equity_curves}). The benchmark earned $+10.34$\% before costs. It weights the available close-to-close returns of scored equities equally each day.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig2_walkforward_equity_curves.pdf}
+\caption{\textbf{Cumulative wealth by entry timing, October 2024--August 2026.} Solid lines include modeled trading and borrowing costs. The dashed line shows the gross daily equal-weight cash benchmark. Dates identify signal sessions.}
+\label{fig:walkforward_equity_curves}
+\end{figure}
+
+\subsection{Specification Sensitivity and Contrast with the Original Run}
+To trace why the original run before calendar remediation looked positive, Table~\ref{tab:spec_attribution} contrasts all six correlated retrained pipelines---varying calendar repair, \texttt{IREDA.NS} exclusion versus timezone alignment, 201-day versus 252-day training lookbacks, and a $+10$-day fold boundary shift---against the original run and a post-hoc exclusion of \texttt{IREDA.NS} without retraining, under the audit-corrected PIT F\&O, 2026 STT, SEBI, and SLB cost schedule. The comparisons yield three findings.
+\begin{enumerate}[leftmargin=*, itemsep=0.2em, topsep=0.2em]
+  \item \textbf{Close-target concordance holds:} Fold C2C Rank IC stays positive across every retrained specification ($+0.0332$ to $+0.0381$), reaching 22 of 22 positive folds once corporate actions and calendars are repaired.
+  \item \textbf{Performance after retraining:} The original run earned a next-open net Sharpe of $+0.37$ and all six retrained specifications had negative estimates ($-1.22$ to $-0.55$). Even the original run falls below the 0.95 DSR threshold after one test (0.6895). Across the original and six retrained runs, the close-minus-open net Sharpe differences span 1.09--1.88 (1.34--1.88 for retrains alone). The original uses a different calendar and observation count. The frozen-prediction ticker exclusion gives 1.17, while the later joint feature-lag diagnostic gives 0.40. These are descriptive comparisons across related runs.
+  \item \textbf{Dependence across specifications.} The six retrained runs share equities, portfolio parameters and overlapping dates. Their next-open point estimates span 0.66 Sharpe units. The standard error of an individual stream does not measure uncertainty in a paired difference.
+\end{enumerate}
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Specification-Fragility Attribution Across Six Retrained Pipelines (Trials 88--93) Contrasted with Original Run (Trial 83) under PIT+2026 STT+SLB Costs.}}
+\label{tab:spec_attribution}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{3.7cm}P{1.1cm}P{2.25cm}P{2.25cm}P{2.3cm}P{2.3cm}P{1.7cm}P{2.45cm}}
+\toprule
+\textbf{Pipeline / Perturbation} & \textbf{OOS Days} & \textbf{Fold C2C IC (Pos)} & \textbf{Res.\ C2C IC (Pos)} & \textbf{C2C Gross / Net SR} & \textbf{O2O Gross / Net SR} & \textbf{Lag-1d Net SR} & \textbf{O2O DSR ($N=82$ PCA, $\sigma=1.00$ / $0.65$)} \\
+\midrule
+\textbf{Corrected Run (Trial 90, 252d)} & \textbf{461} & \textbf{$+0.0372$ (22/22)} & \textbf{$+0.0394$ (22/22)} & $+4.0689$ / \textbf{$+1.2385$} & $+2.1257$ / \textbf{$-0.6446$} & $-1.4016$ & 0.0000 / 0.0012 \\
+Clean Cal., 201d Train (Trial 92) & 461 & $+0.0381$ (22/22) & $+0.0405$ (22/22) & $+3.5258$ / $+0.8411$ & $+2.0678$ / \textbf{$-0.5548$} & $-0.8461$ & 0.0000 / 0.0019 \\
+Clean Cal., $+10$d Shift (Trial 93) & 441 & $+0.0332$ (19/21) & $+0.0347$ (21/21) & $+3.1099$ / $+0.2554$ & $+1.5090$ / \textbf{$-1.2188$} & $-1.7893$ & 0.0000 / 0.0001 \\
+Orig.\ Cal.\ Retrained, No IREDA (Trial 91) & 452 & $+0.0348$ (23/26) & $+0.0378$ (21/22) & $+3.4785$ / $+0.5469$ & $+1.8765$ / \textbf{$-0.9433$} & $-1.7085$ & 0.0000 / 0.0003 \\
+Interim Clean 724d, No IREDA (Trial 88) & 461 & $+0.0345$ (22/22) & $+0.0359$ (21/22) & $+3.4273$ / $+0.5396$ & $+1.7293$ / \textbf{$-1.0932$} & $-1.2506$ & 0.0000 / 0.0001 \\
+Interim Clean 724d, IREDA Fixed (Trial 89) & 461 & $+0.0377$ (22/22) & $+0.0401$ (22/22) & $+3.1672$ / $+0.4181$ & $+1.7662$ / \textbf{$-0.9220$} & $-1.3685$ & 0.0000 / 0.0003 \\
+\midrule
+Orig.\ Post-Hoc Drop IREDA (Unretrained) & 458 & $+0.0327$ (orig.) & $+0.0398$ (orig.) & $+4.1292$ / $+1.4062$ & $+2.9241$ / $+0.2352$ & $-1.0824$ & 0.0014 / 0.0330 \\
+\textit{Original Run (Trial 83, Contrast)} & \textit{458} & \textit{$+0.0327$ (26/30)} & \textit{$+0.0398$ (26/28)} & \textit{$+4.2020$ / $+1.4575$} & \textit{$+3.0952$ / $+0.3665$} & \textit{$-1.1541$} & \textit{0.0024 / 0.0482} \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} All rows use point-in-time costs. Retrained runs retain the Trial 83 weights (0.4658 and 0.5342) and entry and holding thresholds (12\% and 25\%). Annualized Sharpe standard errors range from approximately 0.74 to 0.75.
+\end{minipage}
+\end{table}
+
+\subsection{Deflated Sharpe Accounting and Search Space Bounds}
+To control data-snooping bias across the frozen cumulative ledger \citep{bailey2014deflated, bailey2017probability}, Principal Component Analysis across 28 exploratory signal trials yields 17 orthogonal components (95.5\% variance explained). Adding 55 execution trials and 10 post-audit runs (Appendix~\ref{app:changelog}) compresses the $N = 93$ raw ledger into a sensitivity case with $N = 82$ tests. This component-count approximation does not establish independence. For $N=1$ the expected null Sharpe is $\mu_{\text{SR}}$ (zero here). For $N>1$, Table~\ref{tab:dsr_accounting} uses the Bailey and L{\'o}pez de Prado (2014) approximation to the expected maximum:
+\begin{equation}
+\label{eq:dsr_hurdle}
+\text{SR}^* \equiv \mathbb{E}\left[\max_{n=1,\dots,N} \{\text{SR}_n\}\right] \approx \mu_{\text{SR}} + \sigma_{\text{SR}} \left[ (1 - \gamma) Z^{-1}\left(1 - \frac{1}{N}\right) + \gamma Z^{-1}\left(1 - \frac{1}{N e}\right) \right]
+\end{equation}
+where $\gamma \approx 0.5772$ is the Euler-Mascheroni constant and $Z^{-1}$ is the standard normal inverse CDF. For each stream, $\text{DSR} = \Phi((\widehat{\text{SR}} - \text{SR}^*) / \widehat{\text{SE}}_{\text{ann}})$ with $\widehat{\text{SE}}_{\text{ann}}=\sqrt{252[1-\hat{\gamma}_3 q+(\hat{\gamma}_4-1)q^2/4]/(T-1)}$, where $q$ is the daily Sharpe, $T$ is the number of daily returns, and $\hat{\gamma}_3$ and $\hat{\gamma}_4$ are sample standardized third and fourth moments (Pearson kurtosis). The primary calculation assumes a zero null mean and unit dispersion. The 95\% hurdle for the corrected run is approximately 3.72 at $N=93$.
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Deflated Sharpe Ratio (DSR) Accounting via Eq.~\eqref{eq:dsr_hurdle} Across Hypothesis Bounds and Execution Regimes.}}
+\label{tab:dsr_accounting}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{3.9cm}P{1.5cm}P{1.5cm}P{2.2cm}P{2.2cm}P{2.2cm}P{2.2cm}P{3.1cm}}
+\toprule
+\textbf{Portfolio Stream (PIT+2026 STT+SLB)} & \textbf{Obs.\ SR} & \textbf{$\widehat{\text{SE}}_{\text{ann}}$} & \textbf{DSR ($N=1$)} & \textbf{DSR ($N=82, \sigma=1.0$)} & \textbf{DSR ($N=93, \sigma=1.0$)} & \textbf{DSR ($N=82, \sigma=0.65$)} & \textbf{Production Status} \\
+ & & & \textit{($\text{SR}^*=0.0000$)} & \textit{($\text{SR}^*=2.4600$)} & \textit{($\text{SR}^*=2.5050$)} & \textit{($\text{SR}^*=1.5990$)} & \\
+\midrule
+Contemporaneous Close (Trial 90, PIT+SLB) & \textbf{$+1.2385$} & 0.7429 & 0.9523 & 0.0501 & 0.0441 & 0.3137 & Idealized close lookahead \\
+\textbf{Next-Day Open (Trial 90, PIT+SLB)} & \textbf{$-0.6446$} & \textbf{0.7417} & \textbf{0.1924} & \textbf{0.0000} & \textbf{0.0000} & \textbf{0.0012} & \textbf{Failed: below 0.95 gate} \\
+Next-Day Open $+2$ bps RT (PIT+SLB) & $-1.1479$ & 0.7437 & 0.0614 & 0.0000 & 0.0000 & 0.0001 & Failed \\
+Next-Day Open $+3$ bps RT (PIT+SLB) & $-1.3997$ & 0.7450 & 0.0301 & 0.0000 & 0.0000 & 0.0000 & Failed \\
+Next-Day Open $+5$ bps RT (PIT+SLB) & $-1.9033$ & 0.7481 & 0.0055 & 0.0000 & 0.0000 & 0.0000 & Failed \\
+Standalone Intraday O2C (PIT 7.63 bps RT) & $-3.8748$ & 0.7579 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & Failed \\
+Standalone Intraday O2C (flat 2.50 bps) & $-0.4960$ & 0.7405 & 0.2515 & 0.0000 & 0.0000 & 0.0023 & Failed \\
+One-Day Lag Close (PIT+SLB) & $-1.4016$ & 0.7340 & 0.0281 & 0.0000 & 0.0000 & 0.0000 & Failed \\
+\midrule
+\textit{Original Run (Trial 83 Open, PIT+SLB)} & \textit{$+0.3665$} & \textit{0.7414} & \textit{0.6895} & \textit{0.0024} & \textit{0.0020} & \textit{0.0482} & \textit{Failed even before audit} \\
+
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} The final probability column varies assumed null dispersion. The primary ledger contains 93 trials. The reduced count of 82 is a sensitivity to dependence. Values below 0.00005 round to 0.0000.
+\end{minipage}
+\end{table}
+
+The next-open estimate falls below even the single-test threshold. Multiple-testing adjustment matters more for interpreting the positive close-fill result, whose DSR falls from 0.9523 for one test to 0.0441 for 93.
+
+\subsection{Timing of Portfolio Parameter Selection}
+The rank thresholds (12\% entry and 25\% retention) and the momentum and residual weights (0.4658 and 0.5342) were fixed before the later reruns. I chose them on September 16, 2026 using a bootstrap sweep of earlier predictions from overlapping 2024--2026 dates. This was a retrospective calibration.
+
+The calibration surface had a local peak. Median simulated Sharpe was $+1.5554$ at the selected thresholds, $+1.4205$ at 10\%/25\%, $+1.3685$ at 12\%/20\%, and $+0.7863$ at 15\%/20\%.
+
+\section{Discussion and Limitations}
+
+\subsection{The Microstructure Mechanics of Execution Timing}
+Tables~\ref{tab:atomic_legs} and \ref{tab:gap1_microstructure} locate the strongest measured rank association between the close and the next open. Lagging both feature groups together weakens that association. This comparison does not identify the separate contribution of either group or a causal auction mechanism.
+
+Close-location features receive 27.8\% of split gain and the two range-volatility features receive 7.5\%. These are model statistics. Identifying why prices moved between sessions would require evidence on orders and fills. Economically, the next-open portfolio generated 8.94\% gross annualized return against 11.65\% modeled annual costs. The turnover rate therefore matters even where the ranking retains predictive information.
+
+\subsection{Conditions for Real-World Viability}
+The following modifications could be tested in a new sample. Their effects on gross returns are unknown.
+\begin{enumerate}[leftmargin=*, itemsep=0.2em, topsep=0.2em]
+  \item \textbf{Rebalancing frequency and turnover:} One proposed change moves rebalancing from daily to weekly or monthly intervals. Lowering annual one-sided turnover from $>10{,}000$\% to $<1{,}500$\% reduces annual trading cost drag from 11.48\% to under 1.65\% per year.
+  \item \textbf{Rank buffers and cost-aware optimization.} In a separate 453-day test, the cost-aware optimizer in Trial 86 recorded 16.91\% daily turnover and a next-open net Sharpe ratio of $+0.5207$ at baseline costs. At $1.5\times$ baseline costs, its net Sharpe fell to $+0.1730$ and its deflated Sharpe ratio was $0.0025$, below the $0.95$ threshold (Appendix~\ref{app:changelog}).
+  \item \textbf{Passive Execution vs.\ Auction Crossing:} Rather than crossing the opening auction aggressively across 187 names, slower signals can work passive pegged limit orders across the continuous session to mitigate half-spread costs.
+\end{enumerate}
+
+\subsection{Forward Evaluation}
+The strategy has not been deployed. At the December 9, 2026 manuscript freeze, a review of the market-depth collection was scheduled for December 13, conditional on at least 65 verified trading sessions. The collection covers continuous trading in three cash equities (TATASTEEL, RELIANCE and HDFCBANK). Opening auctions, futures fills and cash borrow require separate evidence. Sharpe uncertainty depends on sample length and return dynamics \citep{lo2002statistics}. With an assumed 65-session Sharpe standard error of 2.0--2.6, the $N=93$ threshold corresponds to an observed Sharpe of about 5.80--6.78.
+
+The proposed evaluation has two stages. First, calibrate costs in the intended instruments and trading sessions. A lower-turnover specification that clears this hurdle can then enter a preregistered forward simulation of at least 252 trading days, with execution evidence and the full trial ledger.
+
+\subsection{Falsification Criteria and Limitations}
+The observed loss concerns this strategy, sample and cost model. The following prospective tests could challenge the interpretation:
+\begin{itemize}[leftmargin=*, itemsep=0.2em, topsep=0.2em]
+  \item An institutional desk demonstrates continuous execution algorithms (e.g., last-30-minute VWAP or post-close cash participation using pre-close signal snapshots) capable of capturing a majority of the $C_t \to O_{t+1}$ overnight gap while keeping total round-trip costs plus adverse selection below the 15.69 bps close-to-close break-even threshold (net of SLB borrow carry).
+  \item A conviction-conditioning filter eliminates at least 70\% of daily rebalancing turnover while preserving at least 80\% of the $+8.94$\% simulated open-to-open gross return, pushing net-of-SLB break-even costs comfortably above 10.88 bps.
+\end{itemize}
+
+Several empirical boundaries constrain how these findings should be interpreted. First, all simulated returns inherit survivorship selection from the 2024--2026 liquid 187-equity NSE cohort (the direction and size of this selection effect are unmeasured), and earlier intraday experiments (Trials 1--82 hourly reversal, 1D TCN, and RL distillation) relied on free 730-day Yahoo Finance feeds rather than institutional tick archives. Second, the clean daily out-of-sample evaluation spans only 461 trading days ($\sim 1.8$ years), producing annualized Sharpe standard errors near $\text{SE} \approx 0.74$ and wide block-bootstrap intervals ($[-2.55, +1.23]$) that limit power against modest true effects. Third, simulations use underlying cash-equity OHLC bars rather than historical single-stock futures contract OHLC prices (while charging F\&O-versus-cash statutory taxes conditioned on daily BhavCopy eligibility), and portfolio weights normalize $+0.50 / -0.50$ ($1.0\times$ gross notional NAV) without modeling NSE SPAN and exposure initial margins, futures basis roll noise, or variation-margin cash buffers. The scoring and portfolio code require an observed forward label, so the evaluated cross-section is conditional on subsequent price availability. For a stock missing a bar, its next retained observation can span more than one session. Fourth, execution models impose static exchange fee rates and parametric spread allowances rather than nonlinear market-impact functions or observed opening-auction L1/L5 order-book fills. Finally, walk-forward retrains in Trials 88--93 used deterministic fold-indexed seeds (\texttt{42 + k}) without multi-seed ensembles, leaving cross-seed tree-split variance unmeasured across shifted folds.
+
+\section{Conclusion and Replication Artifacts}
+
+\subsection{Interpretation of the Timing Comparison}
+On the corrected panel, net Sharpe is 1.88 points lower when entry moves to the next open. This is the upper end of the 1.09--1.88 range across the original run and six retrained specifications. The closing benchmark credits the first overnight gap to weights computed using that same close. The size of the difference therefore depends on a full-book fill assumption. The ranking retains a positive next-open IC, but gross returns on the combined portfolio fall short of modeled costs.
+
+\subsection{Code, Data, and Reproduction Suite}
+Package \texttt{v1.5.3-research} contains the trial ledger, numerical appendix, daily eligibility schedule and CSV tables. The SHA-256 manifest identifies the raw data snapshot and the audit reports used here. The DOI for the replication archive is \href{https://doi.org/10.5281/zenodo.25118385}{10.5281/zenodo.25118385}.
+
+With the raw data available, run \texttt{scripts/\allowbreak recalculate\_\allowbreak referee\_\allowbreak audit.py} with \verb|--retrain| to regenerate the panels and fold predictions. For the historical ticker check, use the flag \verb|--alias-sensitivity-only|. The post-review comparison uses \verb|--close-location-only|. The cash-price comparison script takes the frozen panel, dated NSE reports and saved scores. Both diagnostics were added after the 93-trial selection ledger and the Trial 94 feature-lag experiment. The accompanying replication package includes the return series used for the figures and paired bootstrap. The September 16, 2026 parameter charter is recorded at commit \texttt{373385a2\allowbreak 4335d9bb\allowbreak 1496c7b5\allowbreak 33260398\allowbreak 85e02326}.
+
+\section*{Acknowledgments}
+I thank Anoushka Singh for help with early project planning and background research, and for contributions to building some of the model components in the early phases of this project. All analysis, results, and any remaining errors are my own.
+
+I am a student at ISBM College of Engineering, Pune. I carried out this work independently, and it does not represent the views of the institution.
+
+\bibliography{references}
+
+\newpage
+\appendix
+\section{Complete Walk-Forward Schedule for the Corrected Run (Trial 90)}
+\label{app:folds}
+The corrected run evaluates 22 non-overlapping walk-forward test folds across 723 clean Mon--Fri NSE trading sessions (September 2023 through August 2026). Because each fold requires a 252-day training window, the first test fold begins on October 3, 2024---the earliest point where 252 clean trading days of history exist---and each test fold spans 21 active trading days (Table~\ref{tab:appendix_clean_folds}). Evaluated on the unified SHA-256-pinned v1.5.3 dataset, all 22 test folds produce positive Rank IC and positive residual Rank IC against the close-to-close training target, whereas Rank IC against simulated open-to-open returns is positive in 17 of 22 folds (turning negative in Folds 6--7 and 9--11).
+
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Complete 22-Fold Walk-Forward Schedule for the Corrected Run (Trial 90).}}
+\label{tab:appendix_clean_folds}
+\vspace{0.3em}
+\small
+\resizebox{\linewidth}{!}{
+\begin{tabular}{cccccccccc}
+\toprule
+ & & & & & & & \multicolumn{2}{c}{\textbf{vs.\ close-to-close target}} & \textbf{vs.\ open-to-open target} \\
+\cmidrule(lr){8-9} \cmidrule(lr){10-10}
+\textbf{Fold} & \textbf{Train Start} & \textbf{Train End} & \textbf{Train Days} & \textbf{Test Start} & \textbf{Test End} & \textbf{Test Days} & \textbf{Mean IC} & \textbf{Res.\ IC} & \textbf{Mean O2O IC} \\
+\midrule
+1 & 2023-09-21 & 2024-10-01 & 252 & 2024-10-03 & 2024-10-31 & 21 & $+0.0247$ & $+0.0382$ & $+0.0023$ \\
+2 & 2023-10-23 & 2024-10-31 & 252 & 2024-11-04 & 2024-12-04 & 21 & $+0.0636$ & $+0.0608$ & $+0.0590$ \\
+3 & 2023-11-23 & 2024-12-04 & 252 & 2024-12-05 & 2025-01-03 & 21 & $+0.0368$ & $+0.0410$ & $+0.0172$ \\
+4 & 2023-12-26 & 2025-01-03 & 252 & 2025-01-06 & 2025-02-03 & 21 & $+0.0140$ & $+0.0215$ & $+0.0099$ \\
+5 & 2024-01-25 & 2025-02-03 & 252 & 2025-02-04 & 2025-03-05 & 21 & $+0.0852$ & $+0.0812$ & $+0.0487$ \\
+6 & 2024-02-26 & 2025-03-05 & 252 & 2025-03-06 & 2025-04-07 & 21 & $+0.0129$ & $+0.0125$ & \textbf{$-0.0001$} \\
+7 & 2024-03-28 & 2025-04-07 & 252 & 2025-04-08 & 2025-05-12 & 21 & $+0.0240$ & $+0.0260$ & \textbf{$-0.0036$} \\
+8 & 2024-05-02 & 2025-05-12 & 252 & 2025-05-13 & 2025-06-10 & 21 & $+0.0269$ & $+0.0218$ & $+0.0123$ \\
+9 & 2024-06-03 & 2025-06-10 & 252 & 2025-06-11 & 2025-07-09 & 21 & $+0.0150$ & $+0.0174$ & \textbf{$-0.0082$} \\
+10 & 2024-07-03 & 2025-07-09 & 252 & 2025-07-10 & 2025-08-07 & 21 & $+0.0123$ & $+0.0213$ & \textbf{$-0.0073$} \\
+11 & 2024-08-02 & 2025-08-07 & 252 & 2025-08-08 & 2025-09-09 & 21 & $+0.0105$ & $+0.0094$ & \textbf{$-0.0182$} \\
+12 & 2024-09-03 & 2025-09-09 & 252 & 2025-09-10 & 2025-10-09 & 21 & $+0.0531$ & $+0.0576$ & $+0.0350$ \\
+13 & 2024-10-03 & 2025-10-09 & 252 & 2025-10-10 & 2025-11-11 & 21 & $+0.0401$ & $+0.0289$ & $+0.0175$ \\
+14 & 2024-11-04 & 2025-11-11 & 252 & 2025-11-12 & 2025-12-10 & 21 & $+0.0365$ & $+0.0377$ & $+0.0144$ \\
+15 & 2024-12-05 & 2025-12-10 & 252 & 2025-12-11 & 2026-01-09 & 21 & $+0.0318$ & $+0.0281$ & $+0.0026$ \\
+16 & 2025-01-06 & 2026-01-09 & 252 & 2026-01-12 & 2026-02-12 & 21 & $+0.0274$ & $+0.0315$ & $+0.0218$ \\
+17 & 2025-02-04 & 2026-02-12 & 252 & 2026-02-13 & 2026-03-16 & 21 & $+0.0226$ & $+0.0341$ & $+0.0167$ \\
+18 & 2025-03-06 & 2026-03-16 & 252 & 2026-03-17 & 2026-04-20 & 21 & $+0.0479$ & $+0.0516$ & $+0.0189$ \\
+19 & 2025-04-08 & 2026-04-20 & 252 & 2026-04-21 & 2026-05-20 & 21 & $+0.0166$ & $+0.0139$ & $+0.0154$ \\
+20 & 2025-05-13 & 2026-05-20 & 252 & 2026-05-21 & 2026-06-19 & 21 & $+0.0549$ & $+0.0617$ & $+0.0311$ \\
+21 & 2025-06-11 & 2026-06-19 & 252 & 2026-06-22 & 2026-07-21 & 21 & $+0.0624$ & $+0.0651$ & $+0.0383$ \\
+22 & 2025-07-10 & 2026-07-21 & 252 & 2026-07-22 & 2026-08-19 & 21 & $+0.0986$ & $+0.1057$ & $+0.0494$ \\
+\midrule
+\multicolumn{7}{l}{\textbf{Summary Mean ($N = 22$ Folds)}} & \textbf{$+0.0372$} & \textbf{$+0.0394$} & \textbf{$+0.0170$} \\
+\multicolumn{7}{l}{\textbf{Standard Error ($\text{SE}$, $df = 21$)}} & 0.0052 & 0.0052 & 0.0043 \\
+\multicolumn{7}{l}{\textbf{Fold $t$-statistic ($df = 21$)}} & $+7.22$ & $+7.58$ & $+3.95$ \\
+\multicolumn{7}{l}{\textbf{Positive Fold Count}} & \textbf{22/22} & \textbf{22/22} & \textbf{17/22} \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} Negative open-to-open folds (Folds 6--7 and 9--11) are shown in bold. Fold 1 computes orthogonal residual Rank IC over 20 active days ($N_{\text{res}} = 20$); Folds 2--22 compute residual Rank IC over all 21 active days. Open-to-open IC is the fold mean of daily Spearman correlations between the saved scores and industry-demeaned open-to-open returns on the pinned v1.5.3 panel. Recalculation gives 0.015448, 0.031066, 0.038262 and 0.049409 for Folds 19--22. Relative to v1.5.0, the largest absolute revisions across these four folds were approximately 0.00076 for close-to-close IC and 0.00106 for residual IC.
+\end{minipage}
+\end{table}
+
+\section{Post-Primary Research Ledger Changelog (Trials 84--94)}
+\label{app:changelog}
+\begin{table}[htbp]
+\small\singlespacing
+\centering
+\caption{\textbf{Chronological Changelog of Post-Primary Trials (Trials 84--94), Including Post-Freeze Diagnostic Trial 94.}}
+\label{tab:trials_84_93_changelog}
+\vspace{0.3em}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{P{2.9cm}P{2.5cm}P{6cm}P{6.2cm}}
+\toprule
+\textbf{Trial ID} & \textbf{Date (UTC)} & \textbf{Scope / What Was Tested} & \textbf{Recorded Result \& Governance Disposition} \\
+\midrule
+Trial 84 & 2026-10-08 & Shadow/replay GBDT consensus A/B charter & Quarantined telemetry gate (prior best DSR $0.1081 < 0.95$; 0\% live capital) \\
+Trial 85 & 2026-10-16 & Retrained LambdaRank (85A) \& MSE (85B) directly on 3-day vol-scaled causal O2O targets ($O_{t+1}\to O_{t+4}$, 4d purge, 571d) & Failed causal Rank IC gate (85A $-0.0027, t=-0.46$; 85B $+0.0015, t=+0.27$ vs.\ C2C baseline $+0.0149, t=+3.53$) \\
+Trial 86 & 2026-10-16 & Cost-aware buffered optimizer under causal O2O fills (453d, 16.91\% daily turnover) & Net Sharpe $+0.5207$ at $1.0\times$ friction ($-8.01$\% MDD); drops to $+0.1730$ at $1.5\times$ stressed costs (failed DSR $0.0025$ quantile at $N=86$) \\
+Trial 87 & 2026-10-17 & Point-in-time Nifty-200 12M momentum (2012--2026, 173 mo) survivorship test & Net Sharpe $+0.2034$ at $1\times$ ($+1.58$\% geom.\ ARR, $-49.76$\% MDD, $t=0.76$); quarantined \\
+Trials 88--89 & 2026-11-11 & Interim Mon--Fri clean-calendar runs (724d: \texttt{IREDA.NS} dropped vs.\ IST-fixed) & C2C IC $+0.0345/+0.0377$; PIT+SLB O2O $-1.0932/-0.9220$ (legacy fixed $-0.6861/-0.5354$); failed DSR \\
+Trial 90 & 2026-11-11 & Corrected run headline (723d full 187-series audit, 22 exact 252/21 folds) & C2C IC $+0.0372$ (22/22), O2O IC $+0.0170$ (17/22); PIT+SLB C2C $+1.24$, O2O $-0.64$ (legacy $+1.66/-0.23$, Table~\ref{tab:gap1_microstructure}) \\
+Trials 91--93 & 2026-11-11 & Pre-specified attribution perturbations (orig.\ no-IREDA; 201d train; $+10$d shift) & C2C IC $+0.0332$--$+0.0381$; PIT+SLB O2O $-1.2188$ to $-0.5548$ (legacy $-0.8301$ to $-0.1775$); frozen at $N=93$ \\
+\midrule
+Trial 94 (Diag.) & 2026-12-04 & Post-freeze explanatory ablation: 1-day lag on same-day VWAP, \texttt{vfp\_*}, and range/intraday-vol features (Table~\ref{tab:gap1_microstructure}) & Gap-1 IC $+0.0174$ ($-75$\%), O2O IC $+0.0205$ (18/22), 35.33\% turn.; PIT+SLB O2O $-0.21$ (legacy $+0.16$, $\text{SE}\approx 0.74$); raises $\text{SR}^*$ slightly ($2.5050\to 2.5088$), gate decision unchanged \\
+\bottomrule
+\end{tabular}
+}
+\vspace{0.3em}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Notes:} Primary candidate selection closed at $N=93$ (\texttt{Trials 1--93}, $N=82$ effective PCA tests). Logging the post-freeze Trial 94 microstructure diagnostic yields $N=94$ raw ($N=83$ PCA if counted identically as a correlated test), raising $\text{SR}^*$ only from $2.5050$ to $2.5088$ ($2.4600$ to $2.4643$ PCA at $\sigma_{\text{SR}}=1.0$) and leaving all DSR conclusions unchanged.
+\end{minipage}
+\end{table}
+
+\end{document}

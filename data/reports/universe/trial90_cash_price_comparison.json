@@ -1,0 +1,72 @@
+{
+  "source": "https://archives.nseindia.com/products/content/sec_bhavdata_full_DDMMYYYY.csv",
+  "series": "EQ",
+  "first": "2024-10-03",
+  "last": "2026-08-21",
+  "dates": 464,
+  "panel_rows": 86289,
+  "matched": 86174,
+  "open": {
+    "within_1bp": 14140,
+    "within_10bp": 35997,
+    "median_abs_bps": 13.966078063217813,
+    "p95_abs_bps": 2000.0003326749115,
+    "over_1pct": 5971
+  },
+  "close": {
+    "within_1bp": 33655,
+    "within_10bp": 52628,
+    "median_abs_bps": 5.0330686734334495,
+    "p95_abs_bps": 1999.999969286092,
+    "over_1pct": 4750
+  },
+  "intraday_return": {
+    "within_1bp": 7894,
+    "over_10bp": 56850,
+    "p95_abs_bps": 80.60204943249634
+  },
+  "open_ratio_sensitivity": {
+    "method": "Scale original nonzero O2O gross factors by the relative change in official versus panel open/close ratios across the two endpoints. Preserve unmatched legs and original zero and missing returns.",
+    "adjusted_panel_legs": 85544,
+    "net_o2o": {
+      "n_days": 461,
+      "gross_sharpe": 1.9212,
+      "net_sharpe": -0.7295,
+      "gross_arr_pct": 8.45,
+      "net_arr_pct": -3.2,
+      "gross_vol_pct": 4.4,
+      "ann_vol_pct": 4.39,
+      "compounded_gross_pct": 16.5,
+      "compounded_net_pct": -5.85,
+      "max_drawdown_pct": -10.98,
+      "daily_turnover_pct": 41.89,
+      "annual_fee_drag_pct": 11.65,
+      "effective_blended_rt_bps": 11.04,
+      "skewness": -0.0293,
+      "kurtosis": 4.2365,
+      "annual_slb_drag_pct": 0.17
+    },
+    "timing_difference": {
+      "n_obs": 461,
+      "block_len": 10,
+      "n_boot": 10000,
+      "seed": 20261209,
+      "c2c_point": 1.2385,
+      "c2c_ci95": [
+        -0.6913,
+        3.2399
+      ],
+      "o2o_point": -0.7295,
+      "o2o_ci95": [
+        -2.5876,
+        1.1184
+      ],
+      "diff_point": 1.9681,
+      "diff_ci95": [
+        1.387,
+        2.6423
+      ],
+      "p_diff_le_zero": 0.0
+    }
+  }
+}
